@@ -1,0 +1,115 @@
+@using ApplicationLayer.DTO
+@model OrderAdminDetailDTO
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = $"Đơn #{Model.OrderId}";
+    string Img(string? u, IUrlHelper Url) => string.IsNullOrWhiteSpace(u)
+        ? Url.Content("~/images/placeholder.png")
+        : (u!.StartsWith("~/") ? Url.Content(u) : u);
+    string VND(decimal d) => d.ToString("N0") + "đ";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card mb-3">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-receipt"></i> Chi tiết đơn #@Model.OrderId
+                    </h3>
+                    <div class="card-tools">
+                        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Quay lại</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th style="width:72px"></th>
+                                    <th>Sản phẩm</th>
+                                    <th class="text-end">Đơn giá</th>
+                                    <th class="text-end">Số lượng</th>
+                                    <th class="text-end">Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var it in Model.Details)
+                            {
+                                <tr>
+                                    <td>
+                                        <img src="@Img(it.MainImageUrl, Url)" alt="@it.ProductName" style="width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid #eee" />
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold">@it.ProductName</div>
+                                        <div class="text-muted small">#@it.ProductId</div>
+                                    </td>
+                                    <td class="text-end">@VND(it.UnitPrice)</td>
+                                    <td class="text-end">@it.Quantity</td>
+                                    <td class="text-end">@VND(it.SubTotal)</td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div><strong>Mã đơn:</strong> #@Model.OrderId</div>
+                    <div><strong>Ngày đặt:</strong> @Model.OrderDate.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div>
+                    <div class="mb-2"><strong>Trạng thái:</strong> <span class="badge bg-light text-dark border">@Model.PaymentStatus</span></div>
+                    <form asp-action="UpdateStatus" method="post" class="d-flex gap-2 align-items-end">
+                        <input type="hidden" name="id" value="@Model.OrderId" />
+                        <div class="flex-grow-1">
+                            <label class="form-label mb-1">Cập nhật trạng thái</label>
+                            <select name="status" class="form-select form-select-sm">
+                                <option value="PENDING" selected="@(Model.PaymentStatus == "PENDING")">PENDING</option>
+                                <option value="PAID" selected="@(Model.PaymentStatus == "PAID")">PAID</option>
+                                <option value="CANCELLED" selected="@(Model.PaymentStatus == "CANCELLED")">CANCELLED</option>
+                            </select>
+                        </div>
+                        <div>
+                            <button type="submit" class="btn btn-sm btn-primary">Lưu</button>
+                        </div>
+                    </form>
+                    <hr />
+                    <div><strong>Tổng tiền:</strong> @VND(Model.TotalAmount)</div>
+                    <div class="text-danger"><strong>Giảm:</strong> -@VND(Model.DiscountAmount)</div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="border-bottom pb-2">Khách hàng</h6>
+                    <div><strong>Tên:</strong> @Model.UserName (@Model.UserId)</div>
+                    <div><strong>Điện thoại:</strong> @Model.Phone</div>
+                    <div><strong>Địa chỉ:</strong> @Model.Address</div>
+                    @if (!string.IsNullOrWhiteSpace(Model.Notes))
+                    {
+                        <hr />
+                        <div><strong>Ghi chú:</strong> @Model.Notes</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .card {
+            border: none;
+            box-shadow: 0 0 20px rgba(0,0,0,.08);
+            border-radius: 12px;
+        }
+    </style>
+</div>
+
+

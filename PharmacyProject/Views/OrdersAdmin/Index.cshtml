@@ -1,0 +1,138 @@
+@using ApplicationLayer.DTO
+@model IEnumerable<OrderAdminSummaryDTO>
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Đơn hàng";
+    string VND(decimal d) => d.ToString("N0") + "đ";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-receipt"></i> Quản lý Đơn hàng
+                    </h3>
+                </div>
+
+                <div class="card-body">
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+                    @{ var sort = (string)(ViewBag.Sort ?? "date_desc"); }
+                    <form method="get" class="row g-2 align-items-end mb-3">
+                        <div class="col-sm-6 col-lg-5">
+                            <label class="form-label mb-1">Tìm kiếm đơn hàng</label>
+                            <input type="text" name="q" value="@ViewBag.Q" class="form-control" placeholder="Tên khách hoặc mã đơn..." />
+                        </div>
+                        <div class="col-sm-3 col-lg-2">
+                            <label class="form-label mb-1">Trạng thái</label>
+                            <select class="form-select" name="status">
+                                <option value="">Tất cả trạng thái</option>
+                                <option value="PENDING" selected=@("PENDING" == (string?)ViewBag.Status)>PENDING</option>
+                                <option value="PAID" selected=@("PAID" == (string?)ViewBag.Status)>PAID</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-4 col-lg-3">
+                            <label class="form-label mb-1">Sắp xếp</label>
+                            <select name="sort" class="form-select">
+                                <option value="date_desc" selected="@(sort == "date_desc")">Ngày đặt (mới nhất)</option>
+                                <option value="date_asc" selected="@(sort == "date_asc")">Ngày đặt (cũ nhất)</option>
+                                <option value="alpha_asc" selected="@(sort == "alpha_asc")">Tên khách A-Z</option>
+                                <option value="alpha_desc" selected="@(sort == "alpha_desc")">Tên khách Z-A</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-2 col-lg-2 d-flex gap-2">
+                            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search"></i> Lọc</button>
+                            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+                        </div>
+                    </form>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped align-middle">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th style="width: 110px;">Mã đơn</th>
+                                    <th style="width: 220px;">Khách hàng</th>
+                                    <th style="width: 200px;">Ngày đặt</th>
+                                    <th style="width: 160px;">Trạng thái</th>
+                                    <th style="width: 150px;">Tổng tiền</th>
+                                    <th style="width: 120px;">Giảm</th>
+                                    <th style="width: 100px;">Số lượng</th>
+                                    <th style="width: 100px;" class="text-center">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var o in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-primary">#@o.OrderId</span>
+                                    </td>
+                                    <td class="nowrap">
+                                        <div class="fw-semibold">@o.UserName</div>
+                                    </td>
+                                    <td>@o.OrderDate.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>
+                                        <form asp-action="UpdateStatus" method="post" class="d-flex align-items-center gap-2">
+                                            <input type="hidden" name="id" value="@o.OrderId" />
+                                            <select name="status" class="form-select form-select-sm" style="min-width:140px;">
+                                                <option value="PENDING" selected="@(o.PaymentStatus == "PENDING")">PENDING</option>
+                                                <option value="PAID" selected="@(o.PaymentStatus == "PAID")">PAID</option>
+                                                <option value="CANCELLED" selected="@(o.PaymentStatus == "CANCELLED")">CANCELLED</option>
+                                            </select>
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">Lưu</button>
+                                        </form>
+                                        <div class="mt-1">
+                                            <span class="badge bg-light text-dark border">@o.PaymentStatus</span>
+                                        </div>
+                                    </td>
+                                    <td>@VND(o.TotalAmount)</td>
+                                    <td class="text-danger">-@VND(o.DiscountAmount)</td>
+                                    <td>@o.ItemCount</td>
+                                    <td class="text-center">
+                                        <div class="btn-group" role="group">
+                                            <a asp-action="Details" asp-route-id="@o.OrderId" class="btn btn-info btn-sm" title="Xem chi tiết">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border: none;
+        box-shadow: 0 0 20px rgba(0,0,0,.08);
+        border-radius: 12px;
+    }
+
+    .btn-group .btn {
+        border-width: 1px;
+    }
+</style>
+
+<style>
+    .nowrap { white-space: nowrap; }
+</style>
+
+

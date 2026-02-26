@@ -1,0 +1,76 @@
+@{
+    ViewData["Title"] = "Hướng dẫn mua hàng";
+}
+
+<section class="container my-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm rounded-4">
+                <div class="card-body p-4 p-lg-5">
+                    <h1 class="h4 text-primary mb-4"><i class="bi bi-cart-check"></i> Hướng dẫn mua hàng tại G6 Pharmacy</h1>
+
+                    <ol class="list-group list-group-numbered mb-4">
+                        <li class="list-group-item">
+                            <strong>Chọn sản phẩm:</strong> Vào mục Cửa hàng/Sản phẩm, dùng bộ lọc hoặc ô tìm kiếm để tìm sản phẩm phù hợp.
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Xem chi tiết:</strong> Click vào sản phẩm để xem mô tả, thành phần, giá bán và hướng dẫn sử dụng.
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Thêm vào giỏ:</strong> Nhấn “Thêm vào giỏ hàng”. Bạn có thể tiếp tục mua hoặc vào giỏ để kiểm tra.
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Áp dụng mã giảm giá (nếu có):</strong> Nhập mã tại trang Giỏ hàng/Thanh toán để được ưu đãi.
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Đăng nhập / Nhập thông tin nhận hàng:</strong> Cung cấp họ tên, điện thoại, địa chỉ để giao hàng chính xác.
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Chọn phương thức thanh toán:</strong> COD khi nhận hoặc phương thức khác (nếu hệ thống hỗ trợ).
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Xác nhận đơn:</strong> Kiểm tra lại thông tin và nhấn “Đặt hàng”. Hệ thống sẽ cấp mã đơn để theo dõi.
+                        </li>
+                    </ol>
+
+                    <h2 class="h5 mb-3">Câu hỏi thường gặp</h2>
+                    <div class="accordion" id="faq">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="q1">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#a1">Phí vận chuyển là bao nhiêu?</button>
+                            </h2>
+                            <div id="a1" class="accordion-collapse collapse show" data-bs-parent="#faq">
+                                <div class="accordion-body">Tùy khu vực và giá trị đơn. Đơn đủ điều kiện có thể được miễn phí ship.</div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="q2">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#a2">Tôi có thể đổi trả không?</button>
+                            </h2>
+                            <div id="a2" class="accordion-collapse collapse" data-bs-parent="#faq">
+                                <div class="accordion-body">Sản phẩm còn nguyên tem, chưa mở nắp trong 7 ngày (theo chính sách áp dụng).</div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="q3">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#a3">Làm sao liên hệ hỗ trợ?</button>
+                            </h2>
+                            <div id="a3" class="accordion-collapse collapse" data-bs-parent="#faq">
+                                <div class="accordion-body">Vào trang Liên hệ hoặc gọi hotline hiển thị trên website.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Về trang chủ</a>
+                        <a asp-controller="Contact" asp-action="Index" class="btn btn-primary">Cần hỗ trợ? Liên hệ ngay</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+

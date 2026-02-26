@@ -1,0 +1,251 @@
+@using ApplicationLayer.DTO
+@model ProductDTO
+
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Thêm sản phẩm mới";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-plus-circle"></i> Thêm sản phẩm mới
+                    </h3>
+                    <a asp-action="Index" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-arrow-left"></i> Quay lại
+                    </a>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create" method="post" enctype="multipart/form-data">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="ProductName" class="form-label fw-bold">Tên sản phẩm <span class="text-danger">*</span></label>
+                                    <input asp-for="ProductName" class="form-control" placeholder="Nhập tên sản phẩm" />
+                                    <span asp-validation-for="ProductName" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="CategoryId" class="form-label fw-bold">Danh mục <span class="text-danger">*</span></label>
+                                    <select asp-for="CategoryId" class="form-select" asp-items="ViewBag.CategoryId">
+                                        <option value="">-- Chọn danh mục --</option>
+                                    </select>
+                                    <span asp-validation-for="CategoryId" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label fw-bold">Mô tả</label>
+                            <textarea asp-for="Description" class="form-control" rows="3" placeholder="Nhập mô tả sản phẩm"></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label asp-for="CostPrice" class="form-label fw-bold">Giá nhập <span class="text-danger">*</span></label>
+                                    <input asp-for="CostPrice" class="form-control" type="number" step="0.01" placeholder="0.00" />
+                                    <span asp-validation-for="CostPrice" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label asp-for="SalePrice" class="form-label fw-bold">Giá bán <span class="text-danger">*</span></label>
+                                    <input asp-for="SalePrice" class="form-control" type="number" step="0.01" placeholder="0.00" />
+                                    <span asp-validation-for="SalePrice" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label asp-for="Quantity" class="form-label fw-bold">Số lượng <span class="text-danger">*</span></label>
+                                    <input asp-for="Quantity" class="form-control" type="number" placeholder="0" />
+                                    <span asp-validation-for="Quantity" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Manufacturer" class="form-label fw-bold">Nhà sản xuất <span class="text-danger">*</span></label>
+                                    <input asp-for="Manufacturer" class="form-control" placeholder="Nhập tên nhà sản xuất" />
+                                    <span asp-validation-for="Manufacturer" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="CountryOrigin" class="form-label fw-bold">Xuất xứ <span class="text-danger">*</span></label>
+                                    <input asp-for="CountryOrigin" class="form-control" placeholder="Nhập quốc gia xuất xứ" />
+                                    <span asp-validation-for="CountryOrigin" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h5 class="mt-4 mb-3 fw-bold">Thông tin thuốc/Thiết bị y tế</h5>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="ActiveIngredient" class="form-label fw-bold">Hoạt chất</label>
+                                    <input asp-for="ActiveIngredient" class="form-control" placeholder="Nhập hoạt chất chính" />
+                                    <span asp-validation-for="ActiveIngredient" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="DosageForm" class="form-label fw-bold">Dạng bào chế</label>
+                                    <input asp-for="DosageForm" class="form-control" placeholder="Ví dụ: Viên nang, Siro, Kem..." />
+                                    <span asp-validation-for="DosageForm" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Indications" class="form-label fw-bold">Chỉ định</label>
+                            <textarea asp-for="Indications" class="form-control" rows="2" placeholder="Mô tả các trường hợp sử dụng"></textarea>
+                            <span asp-validation-for="Indications" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Contraindications" class="form-label fw-bold">Chống chỉ định</label>
+                            <textarea asp-for="Contraindications" class="form-control" rows="2" placeholder="Mô tả các trường hợp không nên sử dụng"></textarea>
+                            <span asp-validation-for="Contraindications" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="ExpiryDate" class="form-label fw-bold">Hạn sử dụng</label>
+                                    <input asp-for="ExpiryDate" class="form-control" placeholder="Ví dụ: 24 tháng kể từ ngày sản xuất" />
+                                    <span asp-validation-for="ExpiryDate" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="WarrantyPeriod" class="form-label fw-bold">Thời gian bảo hành (tháng)</label>
+                                    <input asp-for="WarrantyPeriod" class="form-control" placeholder="Ví dụ: 24 tháng" />
+                                    <span asp-validation-for="WarrantyPeriod" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h5 class="mt-4 mb-3">Quản lý hình ảnh</h5>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Ảnh chính <span class="text-danger">*</span></label>
+                                    <input type="file" name="mainImage" class="form-control" accept="image/*" id="mainImageInput" />
+                                    <div class="form-text">Ảnh chính sẽ được hiển thị đầu tiên (JPG, PNG, GIF, WebP - Tối đa 10MB)</div>
+                                    <div id="mainImagePreview" class="mt-2"></div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Ảnh bổ sung</label>
+                                    <input type="file" name="additionalImages" class="form-control" accept="image/*" multiple id="additionalImagesInput" />
+                                    <div class="form-text">Có thể chọn nhiều ảnh cùng lúc</div>
+                                    <div id="additionalImagesPreview" class="mt-2"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mt-4 d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i> Lưu sản phẩm
+                            </button>
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="fas fa-times me-1"></i> Hủy
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        // Preview main image
+        document.getElementById('mainImageInput')?.addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            const preview = document.getElementById('mainImagePreview');
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (evt) {
+                    preview.innerHTML = `
+                        <div class="position-relative d-inline-block">
+                            <img src="${evt.target.result}" class="img-thumbnail" style="max-width:200px;max-height:200px;" alt="Preview">
+                            <span class="badge bg-primary position-absolute top-0 start-0 m-1">Ảnh chính</span>
+                        </div>`;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                preview.innerHTML = '';
+            }
+        });
+
+        // Preview additional images
+        document.getElementById('additionalImagesInput')?.addEventListener('change', function (e) {
+            const files = Array.from(e.target.files);
+            const preview = document.getElementById('additionalImagesPreview');
+            preview.innerHTML = '';
+            files.forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = function (evt) {
+                    const div = document.createElement('div');
+                    div.className = 'position-relative d-inline-block me-2 mb-2';
+                    div.innerHTML = `
+                        <img src="${evt.target.result}" class="img-thumbnail" style="max-width:150px;max-height:150px;" alt="Preview">
+                        <span class="badge bg-secondary position-absolute top-0 start-0 m-1">${index + 1}</span>`;
+                    preview.appendChild(div);
+                };
+                reader.readAsDataURL(file);
+            });
+        });
+    </script>
+
+    <style>
+        .btn-primary, .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
+            font-weight: 600;
+            transition: all .2s ease;
+        }
+
+            .btn-primary:hover, .btn-secondary:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 4px 12px rgba(0,0,0,.12);
+            }
+
+        .card {
+            border: none;
+            box-shadow: 0 0 20px rgba(0,0,0,.1);
+            border-radius: 15px
+        }
+
+        .form-control, .form-select {
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            transition: all .3s
+        }
+
+            .form-control:focus, .form-select:focus {
+                border-color: #667eea;
+                box-shadow: 0 0 0 .2rem rgba(102,126,234,.25)
+            }
+    </style>
+}

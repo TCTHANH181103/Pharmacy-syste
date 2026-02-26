@@ -1,0 +1,69 @@
+@using ApplicationLayer.DTO
+@model OrderHistoryDetailDTO
+@{
+    ViewData["Title"] = $"Chi tiết đơn #{Model.OrderId}";
+    string Img(string? u, IUrlHelper Url) => string.IsNullOrWhiteSpace(u)
+        ? Url.Content("~/images/placeholder.png")
+        : (u!.StartsWith("~/") ? Url.Content(u) : u);
+    string VND(decimal d) => d.ToString("N0") + "đ";
+}
+
+<section class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h5 text-primary m-0"><i class="bi bi-receipt"></i> @ViewData["Title"]</h1>
+        <a asp-action="History" class="btn btn-outline-secondary btn-sm rounded-pill">Quay lại</a>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body d-flex justify-content-between flex-wrap gap-3">
+            <div>
+                <div><strong>Mã đơn:</strong> #@Model.OrderId</div>
+                <div><strong>Ngày đặt:</strong> @Model.OrderDate.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div>
+                <div><strong>Trạng thái:</strong> <span class="badge bg-light text-dark border">@Model.PaymentStatus</span></div>
+            </div>
+            <div class="text-end">
+                <div><strong>Tổng tiền:</strong> @VND(Model.TotalAmount)</div>
+                <div class="text-danger"><strong>Giảm:</strong> -@VND(Model.DiscountAmount)</div>
+            </div>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Notes))
+    {
+        <div class="alert alert-info">@Model.Notes</div>
+    }
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th style="width:72px"></th>
+                    <th>Sản phẩm</th>
+                    <th class="text-end">Đơn giá</th>
+                    <th class="text-end">Số lượng</th>
+                    <th class="text-end">Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var it in Model.Details)
+            {
+                <tr>
+                    <td>
+                        <img src="@Img(it.MainImageUrl, Url)" alt="@it.ProductName" style="width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid #eee" />
+                    </td>
+                    <td>
+                        <div class="fw-semibold">@it.ProductName</div>
+                        <div class="text-muted small">#@it.ProductId</div>
+                    </td>
+                    <td class="text-end">@VND(it.UnitPrice)</td>
+                    <td class="text-end">@it.Quantity</td>
+                    <td class="text-end">@VND(it.SubTotal)</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+
+

@@ -1,0 +1,180 @@
+﻿@model PharmacyProject.Models.ViewModels.OrderInvoiceViewModel
+@{
+    ViewData["Title"] = "Đặt hàng thành công";
+
+    string Vnd(decimal v) => v.ToString("N0") + "đ";
+}
+
+<div class="container my-5">
+    <!-- HEADER -->
+    <div class="text-center mb-4">
+        <div class="mb-3">
+            <span class="success-icon">
+                <i class="bi bi-check2-circle"></i>
+            </span>
+        </div>
+        <h3 class="fw-bold text-success mb-1">Đặt hàng thành công!</h3>
+        <p class="text-muted mb-1">Cảm ơn bạn đã mua sắm tại <strong>G6-Pharmacy</strong>.</p>
+        <p class="mb-0">
+            Mã đơn của bạn:
+            <span class="badge bg-primary-subtle text-primary fs-6">
+                #@Model.OrderId
+            </span>
+        </p>
+        <p class="text-muted small mb-0">
+            Ngày đặt: @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")
+        </p>
+    </div>
+
+    <div class="row g-4">
+        <!-- THÔNG TIN ĐƠN / KHÁCH -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3 d-flex align-items-center">
+                        <i class="bi bi-person-badge-fill text-primary me-2"></i>
+                        Thông tin khách hàng
+                    </h6>
+
+                    <div class="mb-2">
+                        <div class="text-muted small">Họ và tên</div>
+                        <div class="fw-semibold">@Model.FullName</div>
+                    </div>
+
+                    <div class="mb-2">
+                        <div class="text-muted small">Số điện thoại</div>
+                        <div class="fw-semibold">@Model.Phone</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="text-muted small">Địa chỉ nhận hàng</div>
+                        <div class="fw-semibold">@Model.Address</div>
+                    </div>
+
+                    <hr />
+
+                    <h6 class="fw-bold mb-2 d-flex align-items-center">
+                        <i class="bi bi-info-circle-fill text-primary me-2"></i>
+                        Thông tin đơn hàng
+                    </h6>
+
+                    <div class="d-flex justify-content-between mb-1 small">
+                        <span class="text-muted">Mã đơn</span>
+                        <span class="fw-semibold">#@Model.OrderId</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-1 small">
+                        <span class="text-muted">Trạng thái</span>
+                        <span class="fw-semibold text-success">@Model.Status</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-1 small">
+                        <span class="text-muted">Thanh toán</span>
+                        <span class="fw-semibold">
+                            @(Model.PaymentMethod == "Stripe" ? "Thanh toán online (Stripe)" : "Thanh toán khi nhận hàng (COD)")
+                        </span>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(Model.VoucherCode) && Model.VoucherPercent > 0)
+                    {
+                        <div class="d-flex justify-content-between mb-1 small">
+                            <span class="text-muted">Voucher</span>
+                            <span class="fw-semibold">
+                                @Model.VoucherCode (@Model.VoucherPercent.ToString("0.##")%)
+                            </span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- CHI TIẾT HÓA ĐƠN -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3 d-flex align-items-center">
+                        <i class="bi bi-receipt-cutoff text-primary me-2"></i>
+                        Chi tiết hóa đơn
+                    </h6>
+
+                    <div class="table-responsive mb-3">
+                        <table class="table align-middle">
+                            <thead class="table-light">
+                                <tr class="text-muted small">
+                                    <th>Sản phẩm</th>
+                                    <th class="text-center">Giá</th>
+                                    <th class="text-center">SL</th>
+                                    <th class="text-end">Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Items)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@item.ProductName</td>
+                                        <td class="text-center">@Vnd(item.UnitPrice)</td>
+                                        <td class="text-center">@item.Quantity</td>
+                                        <td class="text-end fw-semibold">@Vnd(item.SubTotal)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6"></div>
+                        <div class="col-md-6">
+                            <div class="border rounded-3 p-3 bg-light-subtle invoice-summary">
+                                <div class="d-flex justify-content-between mb-2 small">
+                                    <span class="text-muted">Tạm tính</span>
+                                    <span class="fw-semibold">@Vnd(Model.SubTotal)</span>
+                                </div>
+
+                                @if (Model.DiscountAmount > 0)
+                                {
+                                    <div class="d-flex justify-content-between mb-2 small">
+                                        <span class="text-muted">Giảm giá</span>
+                                        <span class="fw-semibold text-warning">-@Vnd(Model.DiscountAmount)</span>
+                                    </div>
+                                }
+
+                                <hr class="my-2" />
+
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold">Tổng thanh toán</span>
+                                    <span class="fw-bold fs-4 text-primary">@Vnd(Model.GrandTotal)</span>
+                                </div>
+
+                                <div class="text-muted small mt-1">
+                                    (Đã bao gồm các ưu đãi, chưa tính phí vận chuyển nếu có)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary">
+                            <i class="bi bi-arrow-left me-1"></i>Tiếp tục mua sắm
+                        </a>
+                       
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .success-icon {
+        width: 72px;
+        height: 72px;
+        border-radius: 999px;
+        background: #e7f8ee;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        color: #16a34a;
+    }
+
+    .invoice-summary {
+        box-shadow: 0 4px 12px rgba(15, 23, 42, .06);
+    }
+</style>

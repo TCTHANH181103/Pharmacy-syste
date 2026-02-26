@@ -1,0 +1,26 @@
+@model PharmacyProject.Models.ViewModels.ProfileSidebarViewModel
+@{
+    var activeSection = Model?.ActiveSection?.ToLowerInvariant() ?? string.Empty;
+    string fullName = string.IsNullOrWhiteSpace(Model?.FullName) ? "Người dùng" : Model!.FullName!;
+    string avatarUrl = string.IsNullOrWhiteSpace(Model?.AvatarUrl)
+        ? "https://cdn-icons-png.flaticon.com/512/149/149071.png"
+        : Model!.AvatarUrl!;
+}
+
+<aside class="profile-sidebar">
+    <div class="profile-sidebar__header">
+        <div class="profile-sidebar__avatar">
+            <img src="@avatarUrl" alt="Avatar" />
+        </div>
+        <h5 class="mb-0">@fullName</h5>
+    </div>
+    <nav class="profile-sidebar__nav">
+        <a class="@(activeSection == "index" ? "active" : null)" asp-action="Index" asp-controller="Profile">
+            <i class="bi bi-person"></i>Thông tin cá nhân
+        </a>
+        <a class="@(activeSection == "orders" ? "active" : null)" asp-controller="Orders" asp-action="History">
+            <i class="bi bi-receipt-cutoff"></i>Lịch sử mua hàng
+        </a>
+    </nav>
+</aside>
+

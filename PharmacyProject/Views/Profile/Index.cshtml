@@ -1,0 +1,102 @@
+@using PharmacyProject.Models.ViewModels
+@model ApplicationLayer.DTO.UserProfileDTO
+@{
+    ViewData["Title"] = "Thông tin cá nhân";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/profile.css" />
+}
+<!-- Alerts -->
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show mb-3 alert-compact d-flex align-items-center gap-2" role="alert">
+        <i class="bi bi-exclamation-triangle"></i>
+        <div>@TempData["Error"]</div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show mb-3 alert-compact d-flex align-items-center gap-2" role="alert">
+        <i class="bi bi-check-circle"></i>
+        <div>@TempData["Success"]</div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="profile-wrapper my-4">
+
+    @await Html.PartialAsync("_Sidebar", ViewBag.ProfileSidebar as ProfileSidebarViewModel)
+
+    <section class="profile-content-card">
+        <div class="profile-content-card__header">
+            <div class="profile-content-card__heading">
+                <div class="profile-heading-icon">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+                <h4 class="mb-0">Thông tin cá nhân</h4>
+            </div>
+        </div>
+
+        @if (TempData["ProfileUpdated"] != null)
+        {
+            <div class="profile-alert mb-3"><i class="bi bi-check-circle"></i> @TempData["ProfileUpdated"]</div>
+        }
+        @if (TempData["PasswordChanged"] != null)
+        {
+            <div class="profile-alert mb-3"><i class="bi bi-check-circle"></i> @TempData["PasswordChanged"]</div>
+        }
+        @if (TempData["PasswordSet"] != null)
+        {
+            <div class="profile-alert mb-3"><i class="bi bi-check-circle"></i> @TempData["PasswordSet"]</div>
+        }
+
+        <div class="profile-info-grid" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
+            <div class="profile-info-field">
+                <label>Họ và tên</label>
+                <div class="value-box">@(string.IsNullOrWhiteSpace(Model.FullName) ? "Chưa cập nhật" : Model.FullName)</div>
+            </div>
+            <div class="profile-info-field">
+                <label>Username</label>
+                <div class="value-box">@(string.IsNullOrWhiteSpace(Model.Username) ? "Chưa cập nhật" : Model.Username)</div>
+            </div>
+            <div class="profile-info-field">
+                <label>Email</label>
+                <div class="value-box">@(string.IsNullOrWhiteSpace(Model.Email) ? "Chưa cập nhật" : Model.Email)</div>
+            </div>
+            <div class="profile-info-field">
+                <label>Số điện thoại</label>
+                <div class="value-box">@(string.IsNullOrWhiteSpace(Model.Phone) ? "Chưa cập nhật" : Model.Phone)</div>
+            </div>
+            <div class="profile-info-field">
+                <label>Ngày sinh</label>
+                <div class="value-box">@(Model.DateOfBirth.HasValue ? Model.DateOfBirth.Value.ToString("dd/MM/yyyy") : "Chưa cập nhật")</div>
+            </div>
+            <div class="profile-info-field" style="grid-column: span 2;">
+                <label>Địa chỉ</label>
+                <div class="value-box">@(string.IsNullOrWhiteSpace(Model.Address) ? "Chưa cập nhật" : Model.Address)</div>
+            </div>
+        </div>
+
+        <div class="profile-actions">
+            <a asp-action="Edit" class="btn btn-primary"><i class="bi bi-pencil"></i> Chỉnh sửa</a>
+            @{
+                var isHasPasswordStr = Context.Session.GetString("IsHasPassword");
+                var isHasPassword = !string.IsNullOrEmpty(isHasPasswordStr) && bool.Parse(isHasPasswordStr);
+            }
+            @if(isHasPassword)
+            {
+                <a asp-action="ChangePassword" class="btn btn-outline-primary"><i class="bi bi-shield-lock"></i> Đổi mật khẩu</a>
+            }
+            else
+            {
+                <a asp-action="SetPassword" class="btn btn-warning text-dark"><i class="bi bi-key"></i> Thiết lập mật khẩu</a>
+            }
+        </div>
+    </section>
+</div>
+
+
+

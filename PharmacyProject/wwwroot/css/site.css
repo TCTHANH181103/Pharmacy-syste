@@ -1,0 +1,123 @@
+﻿html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 0;
+}
+
+
+/* Khung trượt */
+.product-track {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    padding: 4px 48px; /* chừa chỗ cho nút */
+}
+
+.product-track::-webkit-scrollbar {
+    display: none;
+}
+
+.product-track {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* Kích thước mỗi card để trượt “đúng nhịp” */
+.product-card {
+    flex: 0 0 230px;
+}
+/* ~ 6 sp/row desktop, tự co trên mobile */
+
+/* Nút điều hướng */
+.carousel-nav {
+    position: absolute;
+    top: 100px; /* canh theo chiều cao vùng ảnh */
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+}
+
+.btn-left {
+    left: 0;
+    transform: translateX(-50%);
+}
+
+.btn-right {
+    right: 0;
+    transform: translateX(50%);
+}
+
+.carousel-nav:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+@media (max-width: 576px) {
+    .product-card {
+        flex: 0 0 70%;
+    }
+    /* mobile: 1.4 card/viewport */
+    .carousel-nav {
+        top: 80px;
+    }
+}
+
+/* Card giữ chiều cao đều, nút luôn sát đáy (không bắt buộc, nhưng đẹp) */
+.product-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.product-card .card-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.product-card .pc-actions {
+    margin-top: auto;
+}
+
+/* Khung ảnh cố định tỷ lệ */
+.product-card .thumb {
+    aspect-ratio: 1 / 1; /* đổi thành 4/3 hoặc 3/2 nếu muốn */
+    width: 100%;
+    background: #fcfcfc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 1px solid #eee;
+}
+
+    /* Ảnh luôn nằm gọn trong khung */
+    .product-card .thumb img {
+        width: 85%;
+        height: 85%;
+        object-fit: contain;
+        display: block;
+    }

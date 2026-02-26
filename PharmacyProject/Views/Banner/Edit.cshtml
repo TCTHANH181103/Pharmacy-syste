@@ -1,0 +1,135 @@
+@using ApplicationLayer.DTO
+@model BannerDTO
+
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Chỉnh sửa Banner";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-edit me-2"></i> Chỉnh sửa Banner
+                    </h3>
+                    <a asp-action="Index" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-arrow-left"></i> Quay lại
+                    </a>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                        <input type="hidden" asp-for="BannerId" />
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="Title" class="form-label">
+                                    <i class="fas fa-heading me-1"></i> Tiêu đề <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="Title" class="form-control" />
+                                <span asp-validation-for="Title" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    <i class="fas fa-image me-1"></i> Ảnh banner
+                                </label>
+                                <input type="file" name="imageFile" accept="image/*" class="form-control" />
+                                <div class="form-text">Để trống nếu muốn giữ ảnh hiện tại. Chấp nhận: jpg, jpeg, png, gif, webp (tối đa 10MB)</div>
+                                <span asp-validation-for="ImageUrl" class="text-danger"></span>
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                            {
+                                <div class="col-12">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">Ảnh hiện tại</label>
+                                        <div class="d-inline-block rounded-4 overflow-hidden shadow-sm">
+                                            <img src="@Model.ImageUrl" alt="@Model.Title" style="max-height:180px;" />
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            <div class="col-md-6">
+                                <label asp-for="Position" class="form-label">
+                                    <i class="fas fa-map-marker-alt me-1"></i> Vị trí hiển thị
+                                </label>
+                                <select asp-for="Position" class="form-select" asp-items="ViewBag.PositionOptions"></select>
+                                <div class="form-text">Gợi ý: hero:1 (Đầu), hero:2 (Giữa), hero:3 (Cuối); tương tự feature, grid.</div>
+                                <small class="text-muted">Chọn giá trị đã có hoặc nhập tay khi tạo mới.</small>
+                                <span asp-validation-for="Position" class="text-danger"></span>
+                            </div>
+
+
+
+                            <div class="col-md-6">
+                                <label asp-for="RedirectUrl" class="form-label">
+                                    <i class="fas fa-link me-1"></i> Link chuyển hướng
+                                </label>
+                                <input asp-for="RedirectUrl" class="form-control" placeholder="https://example.com" />
+                                <div class="form-text">Nhập đường dẫn cần chuyển hướng (tuỳ chọn).</div>
+                                <span asp-validation-for="RedirectUrl" class="text-danger"></span>
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(Model.RedirectUrl))
+                            {
+                                <div class="col-12">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">Chuyển hướng hiện tại</label>
+                                        <div class="d-inline-block rounded-4 overflow-hidden shadow-sm">
+                                            <img src="@Model.RedirectUrl" alt="Redirect preview" style="max-height:120px;" />
+                                        </div>
+                                        <div class="small text-muted mt-1">@Model.RedirectUrl</div>
+                                    </div>
+                                </div>
+                            }
+
+                            <div class="col-md-3">
+                                <label asp-for="StartDate" class="form-label">
+                                    <i class="fas fa-calendar-plus me-1"></i> Ngày bắt đầu
+                                </label>
+                                <input asp-for="StartDate" class="form-control" type="date" />
+                                <span asp-validation-for="StartDate" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label asp-for="EndDate" class="form-label">
+                                    <i class="fas fa-calendar-minus me-1"></i> Ngày kết thúc
+                                </label>
+                                <input asp-for="EndDate" class="form-control" type="date" />
+                                <span asp-validation-for="EndDate" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-3 d-flex align-items-center">
+                                <div class="form-check mt-4">
+                                    <input class="form-check-input" asp-for="IsActive" type="checkbox" />
+                                    <label class="form-check-label" asp-for="IsActive">
+                                        Hiển thị banner
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Cập nhật
+                            </button>
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Hủy
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

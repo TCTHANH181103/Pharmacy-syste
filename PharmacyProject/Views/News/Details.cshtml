@@ -1,0 +1,30 @@
+﻿@model DomainLayer.Entities.News
+
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = Model.Title;
+}
+
+<article class="news-details">
+    <h2 class="mb-3">@Model.Title</h2>
+
+    <p class="text-muted">
+        Đăng ngày: @Model.CreatedAt?.ToString("dd/MM/yyyy")
+    </p>
+
+    @if (!string.IsNullOrEmpty(Model.ThumbnailUrl))
+    {
+        <img src="@Model.ThumbnailUrl" alt="@Model.Title" class="img-fluid mb-4 rounded" />
+    }
+
+    @if (!string.IsNullOrEmpty(Model.Summary))
+    {
+        <p class="lead">@Model.Summary</p>
+    }
+
+    <div class="news-content">
+        @Html.Raw(Model.Content)
+    </div>
+
+    <a asp-action="Index" class="btn btn-secondary mt-4">Quay lại danh sách</a>
+</article>

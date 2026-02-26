@@ -1,0 +1,28 @@
+@model IEnumerable<DomainLayer.Entities.News>
+@{
+    string Trunc(string? s, int n) => string.IsNullOrWhiteSpace(s) ? "" : (s!.Length <= n ? s : s.Substring(0, n) + "...");
+}
+
+<div class="row g-3">
+@foreach (var n in Model)
+{
+    <div class="col-12 col-md-4">
+        <article class="card h-100 shadow-sm border-0">
+            @if (!string.IsNullOrWhiteSpace(n.ThumbnailUrl))
+            {
+                <div class="ratio ratio-16x9">
+                    <img src="@n.ThumbnailUrl" alt="@n.Title" style="object-fit:cover;" />
+                </div>
+            }
+            <div class="card-body">
+                <h3 class="h6 fw-semibold mb-2" title="@n.Title">@Trunc(n.Title, 70)</h3>
+                <p class="text-secondary mb-3">@Trunc(n.Summary, 120)</p>
+                <a asp-controller="News" asp-action="Details" asp-route-id="@n.NewsId" class="stretched-link">Xem chi tiết</a>
+            </div>
+        </article>
+    </div>
+}
+</div>
+
+
+

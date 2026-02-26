@@ -1,0 +1,205 @@
+﻿@using ApplicationLayer.DTO
+@model PagedResult<VoucherDTO>
+
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Quản lý voucher";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center bg-gradient"
+                     style="background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);">
+                    <h3 class="card-title text-white mb-0">
+                        <i class="bi bi-ticket-perforated-fill me-2"></i>Danh sách voucher
+                    </h3>
+                    <a asp-action="Create" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus"></i>Thêm voucher mới
+                    </a>
+                </div>
+
+                <div class="card-body">
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            @TempData["SuccessMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            @TempData["ErrorMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped align-middle">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th class="text-white text-center">#</th>
+                                    <th class="text-white">Mã voucher</th>
+                                    <th class="text-white text-end">Giảm giá (%)</th>
+                                    <th class="text-white text-center">Ngày bắt đầu</th>
+                                    <th class="text-white text-center">Ngày kết thúc</th>
+                                    <th class="text-white text-center">Mô tả</th>
+                                    <th class="text-white text-center">Trạng thái</th>
+                                    <th class="text-white text-center">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.Items.Any())
+                                {
+                                    var rowStart = (Model.PageNumber - 1) * Model.PageSize + 1;
+                                    for (var i = 0; i < Model.Items.Count; i++)
+                                    {
+                                        var v = Model.Items[i];
+                                        <tr>
+                                            <td class="text-center">@(rowStart + i)</td>
+                                            <td>@v.VoucherCode</td>
+                                            <td class="text-end">@v.DiscountPercent.ToString("0.##")%</td>
+                                            <td class="text-center">@v.StartDate?.ToString("dd/MM/yyyy")</td>
+                                            <td class="text-center">@v.EndDate?.ToString("dd/MM/yyyy")</td>
+                                            <td>
+                                                @{
+                                                    var desc = string.IsNullOrEmpty(v.Description) ? "-" :
+                                                    (v.Description.Length > 30 ? v.Description.Substring(0, 30) + "..." : v.Description);
+                                                }
+                                                @desc
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="badge @(v.IsActive ? "badge bg-info" : "bg-secondary")">
+                                                    @(v.IsActive ? "Còn hiệu lực" : "Hết hiệu lực")
+                                                </span>
+                                            </td>
+                                            <td class="text-center">
+                                                <div class="btn-group btn-group-sm" role="group">
+                                                    <a asp-action="Details" asp-route-id="@v.VoucherId"
+                                                       class="btn btn-outline-info" title="Xem chi tiết"
+                                                       style="border-radius: 6px 0 0 6px;">
+                                                        <i class="bi bi-eye-fill"></i>
+                                                    </a>
+                                                    <a asp-action="Edit" asp-route-id="@v.VoucherId"
+                                                       class="btn btn-outline-warning" title="Chỉnh sửa" style="border-radius:0;">
+                                                        <i class="bi bi-pencil-fill"></i>
+                                                    </a>
+                                                    <a asp-action="Delete" asp-route-id="@v.VoucherId"
+                                                       class="btn btn-outline-danger" title="Xóa"
+                                                       style="border-radius: 0 6px 6px 0;">
+                                                        <i class="bi bi-trash-fill"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="8" class="text-center text-muted py-4">
+                                            <i class="bi bi-info-circle me-2"></i>Không có voucher nào được tìm thấy.
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <div>
+                            Hiển thị @(((Model.PageNumber - 1) * Model.PageSize) + 1)
+                            - @(System.Math.Min(Model.PageNumber * Model.PageSize, Model.TotalItems))
+                            trên @Model.TotalItems
+                        </div>
+
+                        <nav>
+                            <ul class="pagination mb-0">
+                                <li class="page-item @(Model.PageNumber == 1 ? "disabled" : "")">
+                                    <a class="page-link"
+                                       asp-action="Index"
+                                       asp-route-page="@(Model.PageNumber - 1)">
+                                        Trước
+                                    </a>
+                                </li>
+
+                                @for (var p = 1; p <= Model.TotalPages; p++)
+                                {
+                                    <li class="page-item @(p == Model.PageNumber ? "active" : "")">
+                                        <a class="page-link" asp-action="Index" asp-route-page="@p">@p</a>
+                                    </li>
+                                }
+
+                                <li class="page-item @(Model.PageNumber == Model.TotalPages ? "disabled" : "")">
+                                    <a class="page-link"
+                                       asp-action="Index"
+                                       asp-route-page="@(Model.PageNumber + 1)">
+                                        Sau
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border: none;
+        box-shadow: 0 0 20px rgba(0,0,0,.1);
+        border-radius: 15px;
+    }
+
+    /* Nút thêm voucher mới */
+    .btn-create-voucher {
+        background-color: #0000ff;
+        color: #fff;
+        font-size: 0.9rem;
+        padding: 0.4rem 0.9rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+    }
+
+        .btn-create-voucher:hover {
+            background-color: #0000ff; /* không đổi màu khi hover */
+            color: #fff;
+        }
+
+    /* Hiệu ứng nhóm nút thao tác giữ nguyên */
+    .btn-group .btn {
+        transition: all 0.3s ease;
+        border-width: 1px;
+    }
+
+    .btn-group .btn-outline-info:hover {
+        background-color: #0dcaf0;
+        border-color: #0dcaf0;
+        color: #fff;
+    }
+
+    .btn-group .btn-outline-warning:hover {
+        background-color: #ffc107;
+        border-color: #ffc107;
+        color: #000;
+    }
+
+    .btn-group .btn-outline-danger:hover {
+        background-color: #dc3545;
+        border-color: #dc3545;
+        color: #fff;
+    }
+
+
+
+    .badge {
+        font-size: .85em;
+        padding: .5em .75em;
+        border-radius: 20px;
+    }
+</style>

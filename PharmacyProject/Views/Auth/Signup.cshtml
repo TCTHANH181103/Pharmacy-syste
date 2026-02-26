@@ -1,0 +1,88 @@
+@model ApplicationLayer.DTO.UserDTO
+@{
+    ViewData["Title"] = "Đăng ký";
+}
+
+<div class="signup-wrapper d-flex" style="min-height:500px; height:800px;">
+    <!-- Bên trái: Logo -->
+    <div class="signup-left d-flex align-items-center justify-content-center flex-fill bg-white">
+        <img src="https://res.cloudinary.com/dkbg9sysp/image/upload/v1758908098/toys/DvD_esyare.png" alt="G6 Pharmacy"
+            style="max-width:450px;" />
+    </div>
+
+    <!-- Bên phải: Form -->
+    <div class="signup-right d-flex align-items-center justify-content-center flex-fill" style="background:#e3f0ff;">
+        <div style="width: 100%; max-width: 400px;">
+            <h2 class="text-center mb-4" style="color:#2563eb;">ĐĂNG KÝ</h2>
+
+            <form asp-action="Signup" method="post">
+
+                <div class="form-group mb-2">
+                    <label for="Username">Tên đăng nhập <span class="text-danger">*</span></label>
+                    <input asp-for="Username" class="form-control" placeholder="Nhập tên đăng nhập" />
+                    @if (ViewBag.UsernameError != null)
+                    {
+                        <small class="text-danger">@ViewBag.UsernameError</small>
+                    }
+                </div>
+                <div class="form-group mb-2">
+                    <label for="FullName">Họ và tên <span class="text-danger">*</span></label>
+                    <input asp-for="FullName" class="form-control" placeholder="Nhập họ và tên" />
+                    @if (ViewBag.FullNameError != null)
+                    {
+                        <small class="text-danger">@ViewBag.FullNameError</small>
+                    }
+                </div>
+
+                <div class="form-group mb-2">
+                    <label for="Phone">Số điện thoại <span class="text-danger">*</span></label>
+                    <input asp-for="Phone" class="form-control" placeholder="Nhập số điện thoại" />
+                    @if (ViewBag.PhoneError != null)
+                    {
+                        <small class="text-danger">@ViewBag.PhoneError</small>
+                    }
+                </div>
+
+                <div class="form-group mb-2">
+                    <label for="Email">Email <span class="text-danger">*</span></label>
+                    <input asp-for="Email" class="form-control" placeholder="Nhập email" />
+                    @if (ViewBag.EmailError != null)
+                    {
+                        <small class="text-danger">@ViewBag.EmailError</small>
+                    }
+                </div>
+
+                <div class="form-group mb-2">
+                    <label for="Address">Địa chỉ</label>
+                    <input asp-for="Address" class="form-control" placeholder="Nhập địa chỉ" />
+                </div>
+
+                <div class="form-group mb-2">
+                    <label for="Password">Mật khẩu <span class="text-danger">*</span></label>
+                    <input asp-for="Password" type="password" class="form-control" placeholder="Nhập mật khẩu" />
+                    @if (ViewBag.PasswordError != null)
+                    {
+                        <small class="text-danger">@ViewBag.PasswordError</small>
+                    }
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="ConfirmPassword">Nhập lại mật khẩu <span class="text-danger">*</span></label>
+                    <input asp-for="ConfirmPassword" type="password" class="form-control" placeholder="Nhập lại mật khẩu" />
+                    @if (ViewBag.ConfirmPasswordError != null)
+                    {
+                        <small class="text-danger">@ViewBag.ConfirmPasswordError</small>
+                    }
+                </div>
+
+                <button type="submit" class="btn btn-primary mb-3"
+                    style="border-radius:24px; width:180px; height:44px; font-weight:600; font-size:1.1rem; display:block; margin:0 auto;">HOÀN
+                    TẤT</button>
+            </form>
+
+            <div class="text-center mt-3">
+                <p>Đã có tài khoản? <a href="/Auth/Login" class="text-primary">Đăng nhập ngay</a></p>
+            </div>
+        </div>
+    </div>
+</div>

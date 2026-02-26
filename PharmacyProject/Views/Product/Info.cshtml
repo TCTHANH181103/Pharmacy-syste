@@ -1,0 +1,426 @@
+﻿@using ApplicationLayer.DTO
+@model ProductDetailsVM
+@{
+    var p = Model.Product;
+
+    string Img(string? u) => string.IsNullOrWhiteSpace(u)
+        ? Url.Content("~/images/placeholder.png")
+        : (u!.StartsWith("~/") ? Url.Content(u) : u);
+
+    string VND(decimal d) => d.ToString("N0") + "đ";
+    bool Off(ProductDTO x) => x.CostPrice > 0 && x.CostPrice > x.SalePrice;
+    string NA(string? s) => string.IsNullOrWhiteSpace(s) ? "N/A" : s!;
+}
+
+<style>
+    :root {
+        --pd-radius: 16px;
+        --pd-border: #eaecef;
+        --pd-bg: #fff;
+        --pd-sub: #6b7280;
+        --pd-danger: #ff4d4f;
+        --pd-brand: #0d6efd;
+        --pd-chip-bg: #fff3cd;
+        --pd-chip-border: #ffe69c;
+        --pd-chip-text: #946c00;
+        --pd-shadow: 0 6px 20px rgba(2,6,12,.06);
+    }
+
+    /* BREADCRUMB */
+    .pd-bc {
+        font-size: 14px;
+        color: var(--pd-sub);
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+    }
+
+        .pd-bc a {
+            color: #374151;
+            text-decoration: none
+        }
+
+            .pd-bc a:hover {
+                color: var(--pd-brand);
+                text-decoration: underline
+            }
+
+    /* WRAP */
+    .pd-wrap {
+        display: grid;
+        grid-template-columns: 1.05fr 1fr;
+        gap: 24px;
+    }
+    @@media (max-width:992px) {
+        .pd-wrap
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    }
+
+    /* GALLERY */
+    .pd-card {
+        background: var(--pd-bg);
+        border: 1px solid var(--pd-border);
+        border-radius: var(--pd-radius);
+        box-shadow: var(--pd-shadow);
+    }
+
+    .pd-gallery {
+        padding: 16px;
+    }
+
+    .pd-main {
+        height: 420px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: #fafafa;
+        border: 1px dashed #eee;
+    }
+
+        .pd-main img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            transition: transform .25s ease;
+        }
+
+            .pd-main img:hover {
+                transform: scale(1.02);
+            }
+
+    .pd-thumbs {
+        display: flex;
+        gap: 10px;
+        overflow: auto;
+        margin-top: 12px;
+        padding-bottom: 4px;
+    }
+
+        .pd-thumbs img {
+            width: 76px;
+            height: 76px;
+            object-fit: contain;
+            background: #fff;
+            border: 1px solid var(--pd-border);
+            border-radius: 10px;
+            cursor: pointer;
+            flex: 0 0 auto;
+            transition: box-shadow .2s ease, border-color .2s ease;
+        }
+
+            .pd-thumbs img:hover {
+                box-shadow: 0 4px 14px rgba(0,0,0,.06);
+            }
+
+            .pd-thumbs img.is-active {
+                border-color: var(--pd-brand);
+                box-shadow: 0 0 0 3px rgba(13,110,253,.12);
+            }
+
+    /* INFO */
+    .pd-info {
+        padding: 18px 18px 10px;
+    }
+
+    .pd-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--pd-chip-bg);
+        border: 1px solid var(--pd-chip-border);
+        color: var(--pd-chip-text);
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-weight: 700;
+        font-size: 12px;
+    }
+
+    .pd-sub {
+        font-size: 12px;
+        color: var(--pd-sub)
+    }
+
+    .pd-title {
+        font-size: 22px;
+        font-weight: 800;
+        line-height: 1.35;
+        margin: 6px 0 2px;
+    }
+
+    /* PRICE */
+    .pd-price-wrap {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        margin: 12px 0 16px;
+        flex-wrap: wrap;
+    }
+
+    .pd-price-main {
+        font-size: 30px;
+        font-weight: 900;
+        color: var(--pd-brand);
+    }
+
+    .pd-price-compare {
+        color: #9aa0a6;
+        text-decoration: line-through
+    }
+
+    .pd-off {
+        background: var(--pd-danger);
+        color: #fff;
+        border-radius: 10px;
+        padding: 2px 8px;
+        font-size: 12px;
+        font-weight: 700
+    }
+
+    .pd-meta-grid {
+        display: grid;
+        grid-template-columns: 160px 1fr;
+        gap: 10px 18px;
+        margin: 14px 0;
+    }
+
+    .pd-meta-k {
+        color: var(--pd-sub);
+        white-space: nowrap
+    }
+    @@media (max-width:992px) {
+        .pd-meta-grid
+
+    {
+        grid-template-columns: 130px 1fr
+    }
+
+    }
+
+    /* ACTIONS */
+    .pd-actions {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin: 14px 0 8px
+    }
+
+    .qty-box {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        overflow: hidden;
+        height: 44px;
+    }
+
+        .qty-box input {
+            width: 80px;
+            text-align: center;
+            border: 0;
+            outline: 0;
+            height: 44px
+        }
+
+        .qty-box button {
+            width: 44px;
+            height: 44px;
+            border: 0;
+            background: #f3f4f6;
+            font-weight: 700;
+        }
+
+    /* RELATED */
+    .pd-sec-title {
+        font-weight: 700;
+        margin: 26px 0 14px;
+        font-size: 24px
+    }
+
+    .pd-related {
+        display: grid;
+        grid-template-columns: repeat(auto-fill,minmax(220px,1fr));
+        gap: 16px;
+    }
+</style>
+
+<section class="container" itemscope itemtype="https://schema.org/Product">
+    <!-- breadcrumb -->
+    <nav class="pd-bc" aria-label="breadcrumb">
+        <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+        <span>/</span>
+        <a asp-controller="Product" asp-action="Store">Sản phẩm</a>
+        <span>/</span>
+        <span itemprop="name">@p.ProductName</span>
+    </nav>
+
+    <div class="pd-wrap">
+        <!-- GALLERY -->
+        <section class="pd-card pd-gallery" aria-label="Thư viện ảnh sản phẩm">
+            <div class="pd-main">
+                <img id="pdMainImg" src="@Img(p.MainImageUrl)" alt="@p.ProductName" itemprop="image" />
+            </div>
+
+            @if (p.Images?.Any() == true)
+            {
+                <div class="pd-thumbs" role="listbox" aria-label="Ảnh thu nhỏ">
+                    @{
+                        var mainSrc = Img(p.MainImageUrl);
+                    }
+                    @foreach (var img in p.Images)
+                    {
+                        var src = Img(img.ImageUrl);
+                        var isActive = string.Equals(src, mainSrc, System.StringComparison.OrdinalIgnoreCase);
+                        <img src="@src"
+                             data-src="@src"
+                             alt="thumb @p.ProductName"
+                             class="@(isActive ? "is-active" : "")"
+                             role="option"
+                             onclick="(function(t){
+                             var main=document.getElementById('pdMainImg');
+                             main.src=t.dataset.src;
+                             document.querySelectorAll('.pd-thumbs img').forEach(x=>x.classList.remove('is-active'));
+                        t.classList.add('is-active');
+                        })(this)" />
+                    }
+                </div>
+            }
+        </section>
+
+        <!-- INFO + ACTIONS -->
+        <section class="pd-card pd-info">
+            <!-- brand / title -->
+            <div class="pd-chip"><i class="bi bi-patch-check-fill"></i> CHÍNH HÃNG</div>
+            <div class="pd-sub mt-1">Thương hiệu: @(string.IsNullOrWhiteSpace(p.Manufacturer) ? "N/A" : p.Manufacturer)</div>
+            <h1 class="pd-title" itemprop="name">@p.ProductName</h1>
+            @{ var userId = User.Identity?.IsAuthenticated == true ? User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value : ""; }
+            @await Html.PartialAsync("_FavoriteStar", (userId, p.ProductId, p.ProductName, p.MainImageUrl, VND(p.SalePrice)))
+
+            <!-- PRICE -->
+            <div class="pd-price-wrap" itemprop="offers" itemscope itemtype="https://schema.org/Offer">
+                <meta itemprop="priceCurrency" content="VND" />
+                <div class="pd-price-main" itemprop="price" content="@p.SalePrice">@VND(p.SalePrice)</div>
+                @if (Off(p))
+                {
+                    var pct = (int)Math.Round((p.CostPrice - p.SalePrice) / p.CostPrice * 100);
+                    <div class="pd-price-compare">@VND(p.CostPrice)</div>
+                    <span class="pd-off">-@pct%</span>
+                }
+                <link itemprop="availability" href="https://schema.org/InStock" />
+            </div>
+
+            <!-- UNIT SELECT -->
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="pd-meta-k">Đơn vị tính:</span>
+                <select class="form-select form-select-sm" style="width:auto;">
+                    <option selected>Hộp</option>
+                </select>
+            </div>
+
+            <!-- META TABLE -->
+            <div class="pd-meta-grid">
+                <div class="pd-meta-k">Mô tả</div>
+                <div>@NA(p.Description)</div>
+
+                <div class="pd-meta-k">Danh mục</div>
+                <div>
+                    @if (!string.IsNullOrWhiteSpace(p.CategoryName))
+                    {
+                        <a asp-controller="Product" asp-action="Store" asp-route-categoryId="@p.CategoryId" class="link-primary">@p.CategoryName</a>
+                    }
+                    else
+                    {
+
+                        <span>N/A</span>
+                    }
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(p.ActiveIngredient))
+                {
+                    <div class="pd-meta-k">Thành phần</div>
+                    <div>@p.ActiveIngredient</div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(p.Indications))
+                {
+                    <div class="pd-meta-k">Chỉ định</div>
+                    <div>@p.Indications</div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(p.Contraindications))
+                {
+                    <div class="pd-meta-k">Chống chỉ định</div>
+                    <div>@p.Contraindications</div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(p.DosageForm))
+                {
+                    <div class="pd-meta-k">Dạng sản phẩm</div>
+                    <div>@p.DosageForm</div>
+                }
+                @if (!string.IsNullOrWhiteSpace(p.ExpiryDate))
+                {
+                    <div class="pd-meta-k">Hạn dùng</div>
+                    <div>@p.ExpiryDate</div>
+                }
+
+                <div class="pd-meta-k">Nhà sản xuất</div>
+                <div>@NA(p.Manufacturer)</div>
+
+                <div class="pd-meta-k">Nước sản xuất</div>
+                <div>@NA(p.CountryOrigin)</div>
+
+                @if (!string.IsNullOrWhiteSpace(p.WarrantyPeriod))
+                {
+                    <div class="pd-meta-k">Bảo hành (tháng)</div>
+                    <div>@p.WarrantyPeriod</div>
+                }
+
+            </div>
+
+            <!-- ACTIONS -->
+            <form asp-controller="Cart" asp-action="Add" method="post" class="mt-2">
+                <input type="hidden" name="productId" value="@p.ProductId" />
+                <div class="pd-actions">
+                    <span class="pd-meta-k">Số lượng</span>
+                    <div class="qty-box" role="group" aria-label="Chọn số lượng">
+                        <button type="button" aria-label="Giảm" onclick="this.nextElementSibling.stepDown()">−</button>
+                        <input type="number" name="quantity" value="1" min="1" inputmode="numeric" />
+                        <button type="button" aria-label="Tăng" onclick="this.previousElementSibling.stepUp()">+</button>
+                    </div>
+                </div>
+                <div class="pd-actions">
+                    <button type="submit" class="btn btn-success">Thêm vào giỏ hàng</button>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <!-- RELATED -->
+    @if (Model.Related?.Any() == true)
+    {
+        <section class="mt-4">
+            <div class="pd-sec-title">Sản phẩm liên quan</div>
+            <div class="pd-related">
+                @await Html.PartialAsync("_Cards", Model.Related)
+            </div>
+        </section>
+    }
+
+<script src="~/js/wishlist.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        var uid = "@(User.Identity?.IsAuthenticated == true ? (User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? User.Identity?.Name ?? "") : "")";
+        var el = document.getElementById("tab2-favorites");
+        if (el && window.FavoriteUI && FavoriteUI.renderFavorites) {
+            FavoriteUI.renderFavorites(el, uid);
+        }
+    });
+    </script>

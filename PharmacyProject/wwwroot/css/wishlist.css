@@ -1,0 +1,27 @@
+.favorite-btn{border:0;background:transparent;cursor:pointer;font-size:22px;line-height:1;color:#666}
+.favorite-btn:hover{transform:scale(1.05)}
+.favorite-on{color:#f2b01e}
+.favorite-fixed{position:fixed;top:14px;right:14px;z-index:1040;font-size:28px}
+.favorite-in-card{position:absolute;top:8px;right:8px;z-index:3;font-size:24px}
+/* Ensure the product info card is a positioning context */
+.pd-card.pd-info{position:relative}
+
+/* Align with _Cards look */
+.pc-fav .favorite-btn{background:#fff;border:1px solid #eee;border-radius:999px;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center}
+.pc-fav .favorite-btn:hover{box-shadow:0 2px 6px rgba(0,0,0,.08)}
+
+/* Favorites page: smaller thumbnails */
+.fav-grid .pc-thumb{height:180px;display:flex;align-items:center;justify-content:center;background:#fff}
+.fav-grid .pc-thumb img{max-height:160px;object-fit:contain}
+
+/* 5 columns on large screens */
+@media (min-width: 992px){
+  .row > .col-lg-5th{flex:0 0 20%;max-width:20%}
+}
+
+/* Equal-height cards and clamped titles in favorites */
+.fav-grid .p-card{display:flex;flex-direction:column;height:100%}
+.fav-grid .card-body{display:flex;flex-direction:column;flex:1}
+.fav-grid .pc-name{min-height:48px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fav-grid .pc-actions{margin-top:auto}
+

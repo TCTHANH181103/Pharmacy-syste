@@ -1,0 +1,28 @@
+@* Reusable star button partial. Include it from any page without editing existing ones, if you duplicate the include *@
+@model (string userId, int productId, string productName, string? imageUrl, string? priceText)
+@inject ApplicationLayer.Services.Interfaces.IWishListService WishSvc
+@using Microsoft.AspNetCore.Http
+@{
+    var uidStr = Context.Session.GetString("UserId");
+    var isOn = false;
+    if (!string.IsNullOrEmpty(uidStr) && int.TryParse(uidStr, out var uid))
+    {
+        var favs = await WishSvc.GetFavoritesAsync(uid);
+        isOn = favs.Any(x => x.ProductId == Model.productId);
+    }
+}
+
+<div class="pc-fav favorite-in-card" style="position:absolute">
+<form asp-controller="Favorite" asp-action="Toggle" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="productId" value="@Model.productId" />
+    <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+    <button type="submit" class="favorite-btn btn-light shadow-sm @(isOn ? "favorite-on" : "")" title="Thêm/Bỏ yêu thích">
+        <span data-icon>@(isOn ? "★" : "☆")</span>
+    </button>
+</form>
+  </div>
+
+<link rel="stylesheet" href="~/css/wishlist.css" />
+
+

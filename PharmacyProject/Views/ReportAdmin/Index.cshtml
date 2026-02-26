@@ -1,0 +1,150 @@
+﻿@model ReportAdminViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Báo cáo doanh thu";
+}
+
+<div class="container-fluid">
+    <h2 class="mb-4">Báo cáo doanh thu</h2>
+
+    <!-- Form lọc thời gian -->
+    <form method="get" class="row g-3 align-items-end mb-4">
+        <div class="col-auto">
+            <label class="form-label">Từ ngày</label>
+            <input type="date"
+                   name="fromDate"
+                   class="form-control"
+                   value="@Model.FromDate.ToString("yyyy-MM-dd")" />
+        </div>
+
+        <div class="col-auto">
+            <label class="form-label">Đến ngày</label>
+            <input type="date"
+                   name="toDate"
+                   class="form-control"
+                   value="@Model.ToDate.ToString("yyyy-MM-dd")" />
+        </div>
+
+        <div class="col-auto d-flex align-items-end">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-funnel me-1"></i>Lọc
+            </button>
+
+            @* Chỉ hiện nút Export khi đã có dữ liệu *@
+            @if (Model.Report is not null)
+            {
+                <a asp-action="Export"
+                   asp-route-fromDate="@Model.FromDate.ToString("yyyy-MM-dd")"
+                   asp-route-toDate="@Model.ToDate.ToString("yyyy-MM-dd")"
+                   class="btn btn-success ms-2">
+                    <i class="bi bi-file-earmark-excel me-1"></i>Xuất Excel
+                </a>
+            }
+        </div>
+    </form>
+
+    @if (Model.Report is not null)
+    {
+        <!-- Thống kê tổng quan -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="text-muted small">Số đơn hàng</div>
+                        <div class="fs-4 fw-bold">@Model.Report.Orders.Count</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="text-muted small">Tổng doanh thu gộp</div>
+                        <div class="fs-4 fw-bold text-info">
+                            @Model.Report.TotalGross.ToString("N0") đ
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="text-muted small">Tổng chiết khấu (voucher)</div>
+                        <div class="fs-4 fw-bold text-warning">
+                            @Model.Report.TotalDiscount.ToString("N0") đ
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="text-muted small">Tổng lãi</div>
+                        <div class="fs-4 fw-bold text-danger">
+                            @Model.Report.TotalProfit.ToString("N0") đ
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bảng chi tiết đơn hàng -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <strong>Danh sách đơn hàng</strong>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Mã đơn</th>
+                                <th>Ngày đặt</th>
+                                <th>Khách hàng</th>
+                                <th>Voucher</th>
+                                <th class="text-end">% KM</th>
+                                <th class="text-end">Doanh thu gộp</th>
+                                <th class="text-end">Giảm giá</th>
+                                <th class="text-end">Doanh thu sau giảm</th>
+                                <th class="text-end">Giá vốn</th>
+                                <th class="text-end">Lãi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var o in Model.Report.Orders)
+                            {
+                                <tr>
+                                    <td>@o.OrderId</td>
+                                    <td>@o.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>@o.CustomerName</td>
+                                    <td>@o.VoucherCode</td>
+                                    <td class="text-end">
+                                        @(o.VoucherPercent?.ToString("0.##") ?? "")
+                                        @(string.IsNullOrEmpty(o.VoucherPercent?.ToString()) ? "" : "%")
+                                    </td>
+                                    <td class="text-end">@o.GrossRevenue.ToString("N0") đ</td>
+                                    <td class="text-end">@o.DiscountAmount.ToString("N0") đ</td>
+                                    <td class="text-end">@o.Revenue.ToString("N0") đ</td>
+                                    <td class="text-end">@o.Cost.ToString("N0") đ</td>
+                                    <td class="text-end fw-semibold">@o.Profit.ToString("N0") đ</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr class="fw-bold">
+                                <td colspan="5" class="text-end">Tổng cộng:</td>
+                                <td class="text-end">@Model.Report.TotalGross.ToString("N0") đ</td>
+                                <td class="text-end">@Model.Report.TotalDiscount.ToString("N0") đ</td>
+                                <td class="text-end">@Model.Report.TotalRevenue.ToString("N0") đ</td>
+                                <td class="text-end">@Model.Report.TotalCost.ToString("N0") đ</td>
+                                <td class="text-end">@Model.Report.TotalProfit.ToString("N0") đ</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>

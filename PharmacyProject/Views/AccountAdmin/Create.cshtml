@@ -1,0 +1,88 @@
+@model ApplicationLayer.DTO.UserDTO
+@{
+    Layout = "_AdminLayout";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center w-100">
+        <div class="col-12 col-md-8 col-lg-6">
+            <div class="text-center mb-3">
+                <h2 class="fw-semibold mb-1">Tạo tài khoản</h2>
+                <small class="text-muted">Nhập thông tin để tạo tài khoản staff mới</small>
+            </div>
+            <div class="card shadow-sm border-0 rounded-2">
+                <div class="card-body p-3 p-md-4">
+                    <form asp-action="Create" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-2">
+                            <label for="Username">Tên đăng nhập <span class="text-danger">*</span></label>
+                            <input asp-for="Username" class="form-control" placeholder="Nhập tên đăng nhập" />
+                            @if (ViewBag.UsernameError != null)
+                            {
+                                <small class="text-danger">@ViewBag.UsernameError</small>
+                            }
+                        </div>
+
+                        <div class="mb-2">
+                            <label for="FullName">Họ và tên <span class="text-danger">*</span></label>
+                            <input asp-for="FullName" class="form-control" placeholder="Nhập họ và tên" />
+                            @if (ViewBag.FullNameError != null)
+                            {
+                                <small class="text-danger">@ViewBag.FullNameError</small>
+                            }
+                        </div>
+
+                        <div class="mb-2">
+                            <label for="Phone">Số điện thoại <span class="text-danger">*</span></label>
+                            <input asp-for="Phone" class="form-control" placeholder="Nhập số điện thoại" />
+                            @if (ViewBag.PhoneError != null)
+                            {
+                                <small class="text-danger">@ViewBag.PhoneError</small>
+                            }
+                        </div>
+
+                        <div class="mb-2">
+                            <label for="Email">Email <span class="text-danger">*</span></label>
+                            <input asp-for="Email" class="form-control" placeholder="Nhập email" />
+                            @if (ViewBag.EmailError != null)
+                            {
+                                <small class="text-danger">@ViewBag.EmailError</small>
+                            }
+                        </div>
+
+                        <div class="mb-2">
+                            <label for="Address">Địa chỉ</label>
+                            <input asp-for="Address" class="form-control" placeholder="Nhập địa chỉ" />
+                        </div>
+
+                        <div class="mb-2">
+                            <label for="Password">Mật khẩu <span class="text-danger">*</span></label>
+                            <input asp-for="Password" type="password" class="form-control" placeholder="Nhập mật khẩu" />
+                            @if (ViewBag.PasswordError != null)
+                            {
+                                <small class="text-danger">@ViewBag.PasswordError</small>
+                            }
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="ConfirmPassword">Nhập lại mật khẩu <span class="text-danger">*</span></label>
+                            <input asp-for="ConfirmPassword" type="password" class="form-control" placeholder="Nhập lại mật khẩu" />
+                            @if (ViewBag.ConfirmPasswordError != null)
+                            {
+                                <small class="text-danger">@ViewBag.ConfirmPasswordError</small>
+                            }
+                        </div>
+
+                        <div class="mt-3 d-flex gap-2 justify-content-center">
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="bi bi-plus-lg me-1"></i>Tạo tài khoản
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary px-4">Hủy</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

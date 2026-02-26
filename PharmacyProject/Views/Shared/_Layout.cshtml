@@ -1,0 +1,377 @@
+﻿@* Views/Shared/_Layout.cshtml *@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] G6 Pharmacy</title>
+    <!-- favicon / site icon -->
+    <link rel="icon" type="image/png" href="https://res.cloudinary.com/dkbg9sysp/image/upload/v1758597779/toys/8b1e5528b79036ba4312c7c436d5dfdf00dd0fe2_ixtfzr.png" />
+    <link rel="apple-touch-icon" href="https://res.cloudinary.com/dkbg9sysp/image/upload/v1758597779/toys/8b1e5528b79036ba4312c7c436d5dfdf00dd0fe2_ixtfzr.png" />
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/PharmacyProject.styles.css" asp-append-version="true" />
+
+    @RenderSection("Styles", required: false)
+
+    <style>
+        /* ---- Header 2 cột: Logo trái span 2 hàng, phải = Topbar + Navbar ---- */
+        .header-grid {
+            display: grid;
+            grid-template-columns: 180px 1fr;
+            /* trái = logo (có thể chỉnh), phải = nội dung */
+            grid-template-rows: 42px 72px;
+            /* hàng 1 = topbar, hàng 2 = navbar */
+            align-items: stretch;
+        }
+
+        .logo-cell {
+            grid-row: 1 / span 2;
+            /* logo chiếm 2 hàng */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+        }
+
+        .brand-logo-img {
+            height: 150px;
+        }
+
+        /* chỉnh kích cỡ logo tại đây */
+        .topbar-cell {
+            display: flex;
+            align-items: center;
+            padding: 0 .75rem;
+        }
+
+        .topbar-links a {
+            color: #111827;
+            text-decoration: none;
+            margin: 0 .75rem;
+            font-size: .95rem
+        }
+
+        .topbar-links a:hover {
+            color: #1165f1;
+        }
+
+        .navbar-cell {
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            padding: .5rem .75rem;
+        }
+
+        /* Fix các rule cũ gây giới hạn logo */
+        .navbar-brand img {
+            max-height: none !important;
+        }
+
+        .brand-text {
+            font-weight: 800;
+            color: #1165f1;
+            letter-spacing: .5px;
+            line-height: 1
+        }
+
+        /* MENU 2 */
+        .main-nav {
+            background: #1165f1;
+            /* nền xanh theo yêu cầu */
+        }
+
+        .main-nav .nav-link,
+        .main-nav .dropdown-toggle {
+            color: #ffffff !important;
+            /* chữ trắng */
+        }
+
+        /* hiệu ứng hover/focus nhẹ cho link */
+        .main-nav .nav-link:hover,
+        .main-nav .dropdown-toggle:hover {
+            color: #e9f2ff !important;
+        }
+
+        /* làm trắng caret ▼ của dropdown (Bootstrap 5 vẽ bằng border) */
+        .main-nav .dropdown-toggle::after {
+            border-top-color: #ffffff;
+        }
+
+        .feature-strip {
+            background: #eaf6ff
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 1px 4px rgba(17, 101, 241, .12)
+        }
+
+        .site-footer {
+            background: #f5f9ff
+        }
+
+        .footer-title {
+            font-weight: 700;
+            color: #0b3b85
+        }
+
+        .mini-note {
+            font-size: .85rem;
+            color: #6b7280
+        }
+
+        .btn-primary,
+        .btn-outline-primary:hover {
+            background: #1677ff;
+            border-color: #1677ff
+        }
+
+        .btn-outline-primary {
+            color: #1677ff;
+            border-color: #1677ff
+        }
+    </style>
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+
+    <header>
+        <div class="container-lg">
+            <div class="header-grid">
+                <!-- LOGO (trái, span 2 hàng) -->
+                <div class="logo-cell">
+                    <a asp-controller="Home" asp-action="Index" class="d-inline-flex align-items-center">
+                        <img class="brand-logo-img"
+                            src="https://res.cloudinary.com/dkbg9sysp/image/upload/v1758597779/toys/8b1e5528b79036ba4312c7c436d5dfdf00dd0fe2_ixtfzr.png"
+                            alt="G6 Pharmacy" />
+                    </a>
+                </div>
+
+                <!-- TOPBAR (phải, hàng 1) -->
+                <div class="topbar-cell">
+                    <div class="w-100 d-flex align-items-center justify-content-between">
+                        <div class="flex-grow-1 d-flex justify-content-center">
+                            <nav class="topbar-links">
+                                <a asp-controller="Home" asp-action="Index"><i class="bi bi-house-door me-1"></i>Trang
+                                    chủ</a>
+                                <a asp-controller="About" asp-action="Index"><i class="bi bi-info-circle me-1"></i>Giới
+                                    thiệu</a>
+                                <a asp-controller="Contact" asp-action="Index"><i class="bi bi-envelope me-1"></i>Liên
+                                    hệ</a>
+                                <a asp-controller="News" asp-action="Public"><i class="bi bi-newspaper me-1"></i>Tin tức</a>
+                                <a asp-controller="Favorite" asp-action="Index"><i class="bi bi-heart me-1"></i>Yêu thích</a>
+                            </nav>
+                        </div>
+                        <div class="d-none d-md-flex align-items-center gap-3">
+                            <span class="text-dark">
+                                <i class="bi bi-telephone-fill text-primary me-1"></i>
+                                Hotline: <strong class="text-danger">1800 6928</strong>
+                            </span>
+
+                            @if (Context.Session.GetString("UserId") != null)
+                            {
+                                <div class="dropdown">
+                                    <button class="btn btn-light d-flex align-items-center gap-2 shadow-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="bi bi-person-circle text-primary fs-5"></i>
+                                        <span class="fw-semibold text-primary">@Context.Session.GetString("UserName")</span>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="Profile" asp-action="Index">
+                                                <i class="bi bi-person-lines-fill me-2"></i>Thông tin cá nhân
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="Profile" asp-action="Edit">
+                                                <i class="bi bi-pencil-square me-2"></i>Chỉnh sửa hồ sơ
+                                            </a>
+                                        </li>
+                                        @{
+                                            var isHasPasswordStr = Context.Session.GetString("IsHasPassword");
+                                            var isHasPassword = !string.IsNullOrEmpty(isHasPasswordStr) && bool.Parse(isHasPasswordStr);
+                                        }
+                                        @if(isHasPassword)
+                                        {
+                                            <li>
+                                                <a class="dropdown-item" asp-controller="Profile" asp-action="ChangePassword">
+                                                    <i class="bi bi-key me-2"></i>Đổi mật khẩu
+                                                </a>
+                                            </li>
+                                        }
+                                        else
+                                        {
+                                            <li>
+                                                <a class="dropdown-item" asp-controller="Profile" asp-action="SetPassword">
+                                                    <i class="bi bi-key me-2"></i>Thiết lập mật khẩu
+                                                </a>
+                                            </li>
+                                        }
+                                        <li><hr class="dropdown-divider" /></li>
+                                        <li>
+                                            <form asp-controller="Auth" asp-action="Logout" method="post" class="d-flex">
+                                                <button type="submit" class="dropdown-item">
+                                                    <i class="bi bi-box-arrow-right me-2"></i>Đăng xuất
+                                                </button>
+                                            </form>
+                                        </li>
+                                    </ul>
+                                </div>
+                            }
+                            else
+                            {
+                                <a asp-controller="Auth" asp-action="Login"
+                                    class="btn btn-light d-flex align-items-center gap-2 rounded-pill px-3 py-2 shadow-sm text-primary fw-semibold">
+                                    <i class="bi bi-person-circle fs-5 text-primary"></i>
+                                    <span>Đăng nhập</span>
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NAVBAR (phải, hàng 2) -->
+                <div class="navbar-cell">
+                    <div class="container-fluid px-0 d-flex w-100 align-items-center">
+                        <!-- ô tìm kiếm ở giữa -->
+                        <form class="d-flex mx-auto w-50" asp-controller="Product" asp-action="Search" method="get">
+                            <input name="q" class="form-control me-2 rounded-pill px-3" type="search"
+                                placeholder="Tìm kiếm sản phẩm..." aria-label="Search" value="@ViewBag.SearchQuery">
+                            <button class="btn btn-outline-primary rounded-pill" type="submit">Tìm</button>
+                        </form>
+
+                        <!-- nút lịch sử + giỏ hàng bên phải -->
+                        <div class="ms-auto d-none d-lg-flex align-items-center gap-3">
+                            <a class="btn btn-outline-dark btn-sm" asp-controller="Orders" asp-action="History">
+                                <i class="bi bi-clock-history me-1"></i> Lịch sử mua hàng
+                            </a>
+                            <a class="btn btn-primary btn-sm" asp-controller="Cart" asp-action="Index">
+                                <i class="bi bi-cart-fill me-1"></i> Giỏ hàng
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+
+    <!-- MENU 2 -->
+   
+    @await Component.InvokeAsync("CategoriesMenu")
+    
+    @RenderSection("Banner", required: false)
+
+    <div class="no-layout-margin flex-grow-1">
+        <div class="container-lg my-4">
+            <main role="main">
+                @RenderBody()
+            </main>
+
+        </div>
+    </div>
+   
+ 
+    <section class="feature-strip py-4 border-top border-bottom">
+        <div class="container-lg">
+            <div class="row g-3 text-center text-md-start">
+                <div
+                    class="col-12 col-md-4 d-flex align-items-center gap-3 justify-content-center justify-content-md-start">
+                    <div class="feature-icon"><i class="bi bi-capsule fs-4 text-primary"></i></div>
+                    <div>
+                        <div class="fw-bold">THUỐC CHÍNH HÃNG</div>
+                        <div class="mini-note">Nguồn gốc rõ ràng – HSD dài</div>
+                    </div>
+                </div>
+                <div
+                    class="col-12 col-md-4 d-flex align-items-center gap-3 justify-content-center justify-content-md-start">
+                    <div class="feature-icon"><i class="bi bi-patch-check fs-4 text-primary"></i></div>
+                    <div>
+                        <div class="fw-bold">CAM KẾT CHẤT LƯỢNG</div>
+                        <div class="mini-note">Dược sĩ tư vấn 1:1</div>
+                    </div>
+                </div>
+                <div
+                    class="col-12 col-md-4 d-flex align-items-center gap-3 justify-content-center justify-content-md-start">
+                    <div class="feature-icon"><i class="bi bi-send fs-4 text-primary"></i></div>
+                    <div>
+                        <div class="fw-bold">MIỄN PHÍ VẬN CHUYỂN</div>
+                        <div class="mini-note">Đơn từ 300.000đ</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    @RenderSection("AboveFooter", required: false)
+
+    <footer class="site-footer py-5">
+        <div class="container-lg">
+            <div class="row g-4 mb-4">
+                <div class="col-12 col-lg-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <span class="brand-text fs-4">G6 PHARMACY</span>
+                    </div>
+                    <div class="mini-note lh-lg">
+                        Công ty cổ phần bán lẻ Nhà thuốc G6<br />
+                        Địa chỉ: FPT University<br />
+                        Email: <a href="mailto:sale@nhathuocg6.com">sale@nhathuocg6.com</a>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="footer-title mb-3">Giới thiệu</div>
+                    <ul class="list-unstyled mini-note">
+                        <li class="mb-2"><a asp-controller="About" asp-action="Index">Giới thiệu nhà thuốc</a></li>
+                        <li class="mb-2"><a asp-controller="Policy" asp-action="PurchaseGuide">Hướng dẫn mua hàng</a></li>
+                        <li class="mb-2"><a asp-controller="Policy" asp-action="Shipping">Chính sách giao hàng</a></li>
+                        <li class="mb-2"><a asp-controller="Policy" asp-action="Payment">Chính sách thanh toán</a></li>
+                        <li class="mb-2"><a asp-controller="Policy" asp-action="Warranty">Đổi trả & bảo hành</a></li>
+                        <li class="mb-2"><a asp-controller="Policy" asp-action="Privacy">Bảo mật</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="footer-title mb-3">Danh mục sản phẩm</div>
+                    <ul class="list-unstyled mini-note">
+                        <li class="mb-2"><a asp-controller="Categories" asp-action="Details" asp-route-slug="thuoc">Thuốc</a></li>
+                        <li class="mb-2"><a asp-controller="Categories" asp-action="Details"
+                                asp-route-slug="thuc-pham-chuc-nang">Thực phẩm chức năng</a></li>
+                        <li class="mb-2"><a asp-controller="Categories" asp-action="Details" asp-route-slug="duoc-my-pham">Dược – Mỹ
+                                phẩm</a></li>
+                        <li class="mb-2"><a asp-controller="Categories" asp-action="Details" asp-route-slug="thiet-bi-y-te">Thiết bị
+                                y tế</a></li>
+                    </ul>
+                </div>
+                <div class="col-12 col-lg-2">
+                    <div class="footer-title mb-3">Liên hệ</div>
+                    <div class="mini-note mb-3">Hotline: <span class="fw-bold text-primary">1800 6928</span></div>
+                    <div class="d-flex gap-2">
+                        <a class="btn btn-light border" href="#"><i class="bi bi-facebook"></i></a>
+                        <a class="btn btn-light border" href="#"><i class="bi bi-youtube"></i></a>
+                        <a class="btn btn-light border" href="#"><i class="bi bi-tiktok"></i></a>
+                        <a class="btn btn-light border" href="#"><i class="bi bi-envelope"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="my-4" />
+            <div class="text-center mini-note py-2">© @DateTime.Now.Year - G6 Pharmacy</div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+
+</html>

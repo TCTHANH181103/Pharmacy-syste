@@ -1,0 +1,227 @@
+@model DomainLayer.Entities.News
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+@section Styles {
+    <style>
+        .article-breadcrumb {
+            padding: 15px 0;
+            font-size: 0.9rem;
+        }
+        .article-breadcrumb a {
+            color: #1165f1;
+            text-decoration: none;
+        }
+        .article-breadcrumb a:hover {
+            text-decoration: underline;
+        }
+        .article-breadcrumb .separator {
+            color: #6c757d;
+            margin: 0 8px;
+        }
+        .article-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #212529;
+            line-height: 1.3;
+            margin: 20px 0;
+        }
+        .article-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #e9ecef;
+            margin-bottom: 25px;
+        }
+        .article-date {
+            color: #6c757d;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .font-size-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .font-size-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        .font-size-btn {
+            padding: 6px 16px;
+            border: 1px solid #dee2e6;
+            background: white;
+            color: #495057;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .font-size-btn:hover {
+            background: #f8f9fa;
+        }
+        .font-size-btn.active {
+            background: #1165f1;
+            color: white;
+            border-color: #1165f1;
+        }
+        .article-quote {
+            position: relative;
+            background: #f8f9fa;
+            border-left: 4px solid #1165f1;
+            padding: 25px 30px;
+            margin: 30px 0;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #212529;
+        }
+        .article-quote::before {
+            content: '"';
+            position: absolute;
+            left: 15px;
+            top: 10px;
+            font-size: 4rem;
+            color: #dee2e6;
+            font-family: Georgia, serif;
+            line-height: 1;
+        }
+        .article-content {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: #212529;
+            margin-top: 25px;
+        }
+        .article-content p {
+            margin-bottom: 20px;
+        }
+        .article-content img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin: 25px 0;
+        }
+        .article-image {
+            width: 100%;
+            max-height: 600px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin: 25px 0;
+        }
+        .font-small {
+            font-size: 0.9rem;
+        }
+        .font-default {
+            font-size: 1rem;
+        }
+        .font-large {
+            font-size: 1.15rem;
+        }
+        .article-content.font-small {
+            font-size: 0.9rem;
+        }
+        .article-content.font-large {
+            font-size: 1.15rem;
+        }
+        .article-quote.font-small {
+            font-size: 1rem;
+        }
+        .article-quote.font-large {
+            font-size: 1.25rem;
+        }
+    </style>
+}
+
+<section class="container-lg my-4">
+    <!-- Breadcrumb -->
+    <nav class="article-breadcrumb">
+        <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+        <span class="separator">/</span>
+        <a asp-controller="News" asp-action="Public">Góc sức khỏe</a>
+        <span class="separator">/</span>
+        <span>Truyền thông</span>
+    </nav>
+
+    <!-- Main Article Content -->
+    <article>
+        <!-- Article Title -->
+        <h1 class="article-title">@Model.Title</h1>
+
+        <!-- Article Meta (Date & Font Size Controls) -->
+        <div class="article-meta">
+            <div class="article-date">
+                <span>@Model.CreatedAt?.ToString("dd/MM/yyyy")</span>
+                <i class="bi bi-question-circle" style="color: #adb5bd;"></i>
+            </div>
+            <div class="font-size-controls">
+                <span class="font-size-label">Kích thước chữ</span>
+                <button class="font-size-btn active" onclick="setFontSize('default', this)">Mặc định</button>
+                <button class="font-size-btn" onclick="setFontSize('large', this)">Lớn hơn</button>
+            </div>
+        </div>
+
+        <!-- Featured Image -->
+        @if (!string.IsNullOrWhiteSpace(Model.ThumbnailUrl))
+        {
+            <img src="@Model.ThumbnailUrl" alt="@Model.Title" class="article-image" />
+        }
+
+        <!-- Article Quote (if Summary exists) -->
+        @if (!string.IsNullOrWhiteSpace(Model.Summary))
+        {
+            <div class="article-quote" id="articleQuote">
+                @Model.Summary
+            </div>
+        }
+
+        <!-- Article Content -->
+        <div class="article-content font-default" id="articleContent">
+            @Html.Raw(Model.Content)
+        </div>
+    </article>
+</section>
+
+@section Scripts {
+    <script>
+        function setFontSize(size, element) {
+            // Remove active class from all buttons
+            document.querySelectorAll('.font-size-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Add active class to clicked button
+            if (element) {
+                element.classList.add('active');
+            }
+            
+            // Remove all font size classes
+            const content = document.getElementById('articleContent');
+            const quote = document.getElementById('articleQuote');
+            
+            if (content) {
+                content.classList.remove('font-small', 'font-default', 'font-large');
+            }
+            if (quote) {
+                quote.classList.remove('font-small', 'font-default', 'font-large');
+            }
+            
+            // Add new font size class
+            if (size === 'small') {
+                if (content) content.classList.add('font-small');
+                if (quote) quote.classList.add('font-small');
+            } else if (size === 'large') {
+                if (content) content.classList.add('font-large');
+                if (quote) quote.classList.add('font-large');
+            } else {
+                if (content) content.classList.add('font-default');
+                if (quote) quote.classList.add('font-default');
+            }
+        }
+    </script>
+}
+
+

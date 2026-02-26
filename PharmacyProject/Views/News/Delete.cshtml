@@ -1,0 +1,29 @@
+﻿@model DomainLayer.Entities.News
+
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Delete News";
+}
+
+<h2>Delete News</h2>
+
+<div>
+    <h4>Are you sure you want to delete this news?</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">Title</dt>
+        <dd class="col-sm-10">@Model.Title</dd>
+
+        <dt class="col-sm-2">Summary</dt>
+        <dd class="col-sm-10">@Model.Summary</dd>
+
+        <dt class="col-sm-2">Publish Date</dt>
+        <dd class="col-sm-10">@Model.CreatedAt</dd>
+    </dl>
+</div>
+
+<form asp-action="Delete">
+    <input type="hidden" asp-for="NewsId" />
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

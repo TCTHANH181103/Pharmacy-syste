@@ -1,0 +1,300 @@
+@using ApplicationLayer.DTO
+@model PagedResult<ProductDTO>
+
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Quản lý sản phẩm";
+    int? currentCategoryId = ViewBag.CurrentCategoryId as int?;
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-boxes me-2"></i> Quản lý sản phẩm
+                    </h3>
+                    <a asp-action="Create" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus"></i> Thêm sản phẩm mới
+                    </a>
+                </div>
+
+                <div class="card-body">
+                    @{ var sort = (string)(ViewBag.Sort ?? "date_desc"); var q = ViewBag.Q as string ?? string.Empty; }
+                    <form method="get" class="row g-2 align-items-end mb-3">
+                        <div class="col-sm-6 col-lg-5">
+                            <label class="form-label mb-1">Tìm sản phẩm</label>
+                            <input type="text" name="q" value="@q" class="form-control" placeholder="Nhập tên sản phẩm..." />
+                        </div>
+                        <div class="col-sm-4 col-lg-3">
+                            <label class="form-label mb-1">Sắp xếp</label>
+                            <select name="sort" class="form-select">
+                                <option value="date_desc" selected="@(sort == "date_desc")">Ngày tạo (mới nhất)</option>
+                                <option value="date_asc" selected="@(sort == "date_asc")">Ngày tạo (cũ nhất)</option>
+                                <option value="alpha_asc" selected="@(sort == "alpha_asc")">Tên A đến Z</option>
+                                <option value="alpha_desc" selected="@(sort == "alpha_desc")">Tên Z đến A</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-2 col-lg-2 d-flex gap-2">
+                            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search"></i> Lọc</button>
+                            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+                        </div>
+                        @if (currentCategoryId.HasValue)
+                        {
+                            <input type="hidden" name="categoryId" value="@currentCategoryId" />
+                        }
+                    </form>
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            @TempData["SuccessMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            @TempData["ErrorMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    @if (Model.Items != null && Model.Items.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-striped align-middle products-table">
+                                <colgroup>
+                                    <col class="col-id" />
+                                    <col class="col-name" />
+                                    <col class="col-category" />
+                                    <col class="col-cost" />
+                                    <col class="col-sale" />
+                                    <col class="col-quantity" />
+                                    <col class="col-manufacturer" />
+                                    <col class="col-date" />
+                                    <col class="col-actions" />
+                                </colgroup>
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th class="text-center">ID</th>
+                                        <th>Tên sản phẩm</th>
+                                        <th>Danh mục</th>
+                                        <th class="text-end">Giá nhập</th>
+                                        <th class="text-end">Giá bán</th>
+                                        <th class="text-center">Số lượng</th>
+                                        <th>Nhà sản xuất</th>
+                                        <th class="text-center">Ngày tạo</th>
+                                        <th class="text-center">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @{
+                                        var rowStart = (Model.PageNumber - 1) * Model.PageSize + 1;
+                                    }
+                                    @for (var idx = 0; idx < Model.Items.Count; idx++)
+                                    {
+                                        var item = Model.Items[idx];
+                                        <tr>
+                                            <td class="text-center">@(rowStart + idx)</td>
+                                            <td>@item.ProductName</td>
+                                            <td>@item.CategoryName</td>
+                                            <td class="text-end">@item.CostPrice.ToString("N0") VNĐ</td>
+                                            <td class="text-end">@item.SalePrice.ToString("N0") VNĐ</td>
+                                            <td class="text-center">
+                                                <span class="badge @(item.Quantity > 0 ? "bg-success" : "bg-danger")">
+                                                    @item.Quantity
+                                                </span>
+                                            </td>
+                                            <td>@item.Manufacturer</td>
+                                            <td class="text-center">@item.CreatedAt?.ToString("dd/MM/yyyy")</td>
+                                            <td class="text-center">
+                                                <div class="btn-group btn-group-sm" role="group">
+                                                    <a asp-action="Details" asp-route-id="@item.ProductId"
+                                                       class="btn btn-info" title="Xem chi tiết">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                    <a asp-action="Edit" asp-route-id="@item.ProductId"
+                                                       class="btn btn-warning" title="Chỉnh sửa">
+                                                        <i class="fas fa-edit"></i>
+                                                    </a>
+                                                    <a asp-action="ManageImages" asp-route-id="@item.ProductId"
+                                                       class="btn btn-secondary" title="Quản lý ảnh">
+                                                        <i class="fas fa-images"></i>
+                                                    </a>
+                                                    <a asp-action="Delete" asp-route-id="@item.ProductId"
+                                                       class="btn btn-danger" title="Xóa">
+                                                        <i class="fas fa-trash"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <div>
+                                Hiển thị @(((Model.PageNumber - 1) * Model.PageSize) + 1)
+                                - @(System.Math.Min(Model.PageNumber * Model.PageSize, Model.TotalItems))
+                                trên @Model.TotalItems
+                            </div>
+
+                            <nav>
+                                <ul class="pagination pagination-sm mb-0">
+                                    <li class="page-item @(Model.PageNumber == 1 ? "disabled" : "")">
+                                        <a class="page-link"
+                                           asp-action="Index"
+                                           asp-route-page="@(Model.PageNumber - 1)"
+                                           asp-route-categoryId="@(currentCategoryId)"
+                                           asp-route-q="@q"
+                                           asp-route-sort="@sort">Trước</a>
+                                    </li>
+
+                                    @for (var p = 1; p <= Model.TotalPages; p++)
+                                    {
+                                        <li class="page-item @(p == Model.PageNumber ? "active" : "")">
+                                            <a class="page-link"
+                                               asp-action="Index"
+                                               asp-route-page="@p"
+                                               asp-route-categoryId="@(currentCategoryId)"
+                                               asp-route-q="@q"
+                                               asp-route-sort="@sort">@p</a>
+                                        </li>
+                                    }
+
+                                    <li class="page-item @(Model.PageNumber == Model.TotalPages ? "disabled" : "")">
+                                        <a class="page-link"
+                                           asp-action="Index"
+                                           asp-route-page="@(Model.PageNumber + 1)"
+                                           asp-route-categoryId="@(currentCategoryId)"
+                                           asp-route-q="@q"
+                                           asp-route-sort="@sort">Sau</a>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">Không tìm thấy sản phẩm phù hợp</h5>
+                            <p class="text-muted mb-3">Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc.</p>
+                            <a asp-action="Index" class="btn btn-primary">
+                                <i class="fas fa-sync-alt"></i> Làm mới danh sách
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .btn-group .btn {
+        transition: all 0.3s ease;
+        border-width: 1px;
+    }
+
+        .btn-group .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+    .btn-group .btn-outline-info:hover {
+        background-color: #0dcaf0;
+        border-color: #0dcaf0;
+        color: #fff;
+    }
+
+    .btn-group .btn-outline-warning:hover {
+        background-color: #ffc107;
+        border-color: #ffc107;
+        color: #000;
+    }
+
+    .btn-group .btn-outline-secondary:hover {
+        background-color: #6c757d;
+        border-color: #6c757d;
+        color: #fff;
+    }
+
+    .btn-group .btn-outline-danger:hover {
+        background-color: #dc3545;
+        border-color: #dc3545;
+        color: #fff;
+    }
+
+    .card {
+        border: none;
+        box-shadow: 0 0 20px rgba(0,0,0,.08);
+        border-radius: 12px;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .table-responsive::-webkit-scrollbar {
+        display: none;
+    }
+
+    .products-table {
+        table-layout: fixed;
+        width: 100%;
+    }
+
+        .products-table th,
+        .products-table td {
+            vertical-align: middle;
+            padding: 0.95rem 0.75rem;
+        }
+
+        .products-table th {
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: .4px;
+        }
+
+        .products-table td {
+            word-break: break-word;
+        }
+
+        .products-table .col-id {
+            width: 6%;
+        }
+
+        .products-table .col-name {
+            width: 15%;
+        }
+
+        .products-table .col-category {
+            width: 15%;
+        }
+
+        .products-table .col-cost,
+        .products-table .col-sale {
+            width: 11%;
+        }
+
+        .products-table .col-quantity {
+            width: 8%;
+        }
+
+        .products-table .col-manufacturer {
+            width: 13%;
+        }
+
+        .products-table .col-date {
+            width: 9%;
+        }
+
+        .products-table .col-actions {
+            width: 12%;
+        }
+</style>

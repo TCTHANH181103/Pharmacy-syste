@@ -1,0 +1,106 @@
+@using ApplicationLayer.DTO
+@model IEnumerable<OrderHistorySummaryDTO>
+@{
+    ViewData["Title"] = "Lịch sử mua hàng";
+    string VND(decimal d) => d.ToString("N0") + "đ";
+}
+
+<div class="container my-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-receipt"></i> @ViewData["Title"]
+                    </h3>
+                    <div class="text-muted">Tổng: @(Model?.Count() ?? 0)</div>
+                </div>
+
+                <div class="card-body">
+                    @{ var sort = (string)(ViewBag.Sort ?? "date_desc"); }
+                    <form method="get" class="row g-2 align-items-end mb-3">
+                        <div class="col-sm-5 col-lg-5">
+                            <label class="form-label mb-1">Tìm kiếm đơn hàng</label>
+                            <input type="text" name="search" value="@ViewBag.search" class="form-control" placeholder="Nhập mã đơn..." />
+                        </div>
+                        <div class="col-sm-3 col-lg-3">
+                            <label class="form-label mb-1">Trạng thái</label>
+                            <select name="status" class="form-select">
+                                <option value="">Tất cả trạng thái</option>
+                                <option value="PENDING" selected=@("PENDING" == (string?)ViewBag.Status)>PENDING</option>
+                                <option value="PAID" selected=@("PAID" == (string?)ViewBag.Status)>PAID</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-2 col-lg-2">
+                            <label class="form-label mb-1">Sắp xếp</label>
+                            <select name="sort" class="form-select">
+                                <option value="date_desc" selected="@(sort == "date_desc")">Ngày đặt (mới nhất)</option>
+                                <option value="date_asc" selected="@(sort == "date_asc")">Ngày đặt (cũ nhất)</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-2 col-lg-2 d-flex gap-2 align-items-end">
+                            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search"></i> Lọc</button>
+                            <a asp-action="History" class="btn btn-outline-secondary">Reset</a>
+                        </div>
+                    </form>
+                    @if (Model == null || !Model.Any())
+                    {
+                        <div class="text-center py-4">
+                            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">Bạn chưa có đơn hàng nào</h5>
+                            <p class="text-muted mb-0">Mua sắm ngay để thấy đơn hàng tại đây.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-striped align-middle">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th style="width: 120px;">Mã đơn</th>
+                                        <th style="width: 200px;">Ngày đặt</th>
+                                        <th style="width: 160px;">Trạng thái</th>
+                                        <th style="width: 160px;">Tổng tiền</th>
+                                        <th style="width: 160px;">Giảm</th>
+                                        <th style="width: 120px;">Số lượng</th>
+                                        <th style="width: 120px;" class="text-center">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                @foreach (var o in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            <span class="badge bg-primary">#@o.OrderId</span>
+                                        </td>
+                                        <td>@o.OrderDate.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                        <td><span class="badge bg-light text-dark border">@o.PaymentStatus</span></td>
+                                        <td>@VND(o.TotalAmount)</td>
+                                        <td class="text-danger">-@VND(o.DiscountAmount)</td>
+                                        <td>@o.ItemCount</td>
+                                        <td class="text-center">
+                                            <a asp-action="Details" asp-route-id="@o.OrderId" class="btn btn-info btn-sm" title="Xem chi tiết">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border: none;
+        box-shadow: 0 0 20px rgba(0,0,0,.08);
+        border-radius: 12px;
+    }
+</style>
+
+

@@ -1,0 +1,56 @@
+﻿@model DomainLayer.Entities.News
+
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Create News";
+}
+
+<h2>Create News</h2>
+
+<form asp-action="Create" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Summary" class="form-label"></label>
+        <input asp-for="Summary" class="form-control" />
+        <span asp-validation-for="Summary" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Content" class="form-label"></label>
+        @Html.TextAreaFor(m => m.Content, new { @class = "form-control", rows = 6 })
+        <span asp-validation-for="Content" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ThumbnailUrl" class="form-label"></label>
+        <input asp-for="ThumbnailUrl" class="form-control" />
+        <span asp-validation-for="ThumbnailUrl" class="text-danger"></span>
+
+        @if (!string.IsNullOrEmpty(Model?.ThumbnailUrl))
+        {
+            <img src="@Model.ThumbnailUrl" alt="Preview" class="img-thumbnail mt-2" style="max-height:150px;" />
+        }
+    </div>
+
+    <!-- ✅ Fixed checkbox for nullable bool -->
+    <div class="form-check mb-3">
+        <input type="hidden" name="IsActive" value="false" />
+        <input type="checkbox" class="form-check-input" name="IsActive" value="true"
+               @(Model?.IsActive == true ? "checked" : "") />
+        <label class="form-check-label" for="IsActive">Is Active</label>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

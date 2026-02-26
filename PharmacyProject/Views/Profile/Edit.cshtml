@@ -1,0 +1,91 @@
+@using PharmacyProject.Models.ViewModels
+@model PharmacyProject.Models.ViewModels.ProfileEditViewModel
+@{
+    ViewData["Title"] = "Chỉnh sửa hồ sơ";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/profile.css" />
+}
+
+<div class="profile-wrapper my-4">
+    @await Html.PartialAsync("_Sidebar", ViewBag.ProfileSidebar as ProfileSidebarViewModel)
+
+    <section class="profile-content-card">
+        <div class="profile-content-card__header mb-3">
+            <div class="profile-content-card__heading">
+                <div class="profile-heading-icon">
+                    <i class="bi bi-pencil-square"></i>
+                </div>
+                <h4 class="mb-0">Chỉnh sửa hồ sơ</h4>
+            </div>
+        </div>
+
+        <form asp-action="Edit" method="post" enctype="multipart/form-data">
+            <input type="hidden" asp-for="UserId" />
+
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="profile-form-grid">
+                <div>
+                    <label class="form-label fw-semibold">Username</label>
+                    <input asp-for="Username" class="form-control" readonly />
+                </div>
+
+                <div>
+                    <label asp-for="FullName" class="form-label fw-semibold">Họ và tên</label>
+                    <input asp-for="FullName" class="form-control" placeholder="Nguyễn Văn A" />
+                    <span asp-validation-for="FullName" class="text-danger"></span>
+                </div>
+
+                <div>
+                    <label asp-for="Email" class="form-label fw-semibold">Email</label>
+                    <input asp-for="Email" class="form-control" placeholder="you@example.com" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div>
+                    <label asp-for="Phone" class="form-label fw-semibold">Số điện thoại</label>
+                    <input asp-for="Phone" class="form-control" placeholder="0123 456 789" />
+                    <span asp-validation-for="Phone" class="text-danger"></span>
+                </div>
+
+                <div>
+                    <label asp-for="DateOfBirth" class="form-label fw-semibold">Ngày sinh</label>
+                    <input asp-for="DateOfBirth" class="form-control" type="date" />
+                    <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+                </div>
+
+                <div class="profile-form-grid__full">
+                    <label asp-for="Address" class="form-label fw-semibold">Địa chỉ</label>
+                    <input asp-for="Address" class="form-control" placeholder="Số nhà, đường, quận/huyện, tỉnh/thành" />
+                    <span asp-validation-for="Address" class="text-danger"></span>
+                </div>
+
+                <div class="profile-form-grid__full">
+                    <label class="form-label fw-semibold">Ảnh đại diện hiện tại</label>
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <img src="@(string.IsNullOrWhiteSpace(Model.AvatarUrl) ? "https://cdn-icons-png.flaticon.com/512/149/149071.png" : Model.AvatarUrl)"
+                             class="rounded-circle border"
+                             style="width: 110px; height: 110px; object-fit: cover;" />
+                        <span class="text-muted">Nên sử dụng ảnh vuông tối thiểu 300x300px</span>
+                    </div>
+                    <label asp-for="AvatarFile" class="form-label fw-semibold">Chọn ảnh mới</label>
+                    <input asp-for="AvatarFile" class="form-control" type="file" accept="image/*" />
+                    <span asp-validation-for="AvatarFile" class="text-danger"></span>
+                    <input asp-for="AvatarUrl" type="hidden" />
+                </div>
+            </div>
+
+            <div class="profile-actions mt-4">
+                <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Quay lại</a>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i> Lưu thay đổi</button>
+            </div>
+        </form>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

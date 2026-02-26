@@ -1,0 +1,222 @@
+﻿@{
+    Layout = "";
+    ViewData["Title"] = "Truy cập bị từ chối";
+    var returnUrl = ViewBag.ReturnUrl as string;
+}
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>@ViewData["Title"] - G6 Pharmacy</title>
+
+    <!-- Optional: nice system font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-1: #eaf6ff;
+            --bg-2: #f6f9ff;
+            --accent: #1165f1;
+            --danger: #e63946;
+            --muted: #6b7280;
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+            background: linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 100%);
+            color: #0b2946;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .wrapper {
+            min-height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 920px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.9), #ffffff);
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(10,30,60,0.08);
+            display: grid;
+            grid-template-columns: 1fr 420px;
+            gap: 0;
+            overflow: hidden;
+        }
+
+        /* Left content */
+        .card-left {
+            padding: 48px 56px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 22px;
+        }
+
+        .icon-round {
+            width: 86px;
+            height: 86px;
+            border-radius: 999px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, rgba(226,56,70,0.12), rgba(226,56,70,0.06));
+            border: 1px solid rgba(226,56,70,0.08);
+            font-size: 34px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 32px;
+            line-height: 1.05;
+            font-weight: 800;
+            color: #0b2b4f;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        p.lead {
+            margin: 0;
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        .return-url {
+            margin-top: 6px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace;
+            background: #f3f6fb;
+            color: #123;
+            padding: 10px 12px;
+            border-radius: 8px;
+            display: inline-block;
+            font-size: 13px;
+            border: 1px solid rgba(17,101,241,0.06);
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 6px 18px rgba(17,101,241,0.18);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--accent);
+            border: 1px solid rgba(17,101,241,0.12);
+        }
+
+        /* Right illustration */
+        .card-right {
+            background: linear-gradient(180deg, rgba(17,101,241,0.03), rgba(17,101,241,0.00));
+            padding: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .illu {
+            width: 100%;
+            max-width: 320px;
+            text-align: center;
+        }
+
+            .illu svg {
+                width: 100%;
+                height: auto;
+                display: block;
+            }
+
+        /* small screens */
+        @@media (max-width:900px) {
+            .card
+
+        {
+            grid-template-columns: 1fr;
+        }
+
+        .card-right {
+            order: -1;
+            padding: 22px;
+        }
+
+        .card-left {
+            padding: 28px;
+        }
+
+        h1 {
+            font-size: 24px;
+        }
+
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="card" role="main" aria-labelledby="access-title">
+            <div class="card-left">
+                <div class="icon-round" aria-hidden="true">🚫</div>
+
+                <h1 id="access-title">Bạn không có quyền truy cập trang này</h1>
+
+                <p class="lead">
+                    Bạn cần quyền phù hợp để xem nội dung này. Vui lòng liên hệ quản trị viên nếu bạn cho rằng đây là lỗi.
+                </p>
+
+                @if (!string.IsNullOrEmpty(returnUrl))
+                {
+                    <div>
+                        <div class="mini muted" style="font-size:13px; color:var(--muted); margin-bottom:6px;">Trang yêu cầu:</div>
+                        <div class="return-url">@returnUrl</div>
+                    </div>
+                }
+
+                <div class="actions" role="navigation" aria-label="actions">
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Quay về trang chủ</a>
+                    <a asp-controller="Auth" asp-action="Login" class="btn btn-outline">Đăng nhập / Chuyển tài khoản</a>
+                </div>
+            </div>
+
+            <div class="card-right" aria-hidden="true">
+                <div class="illu">
+                    <!-- Simple friendly illustration (SVG) -->
+                    <svg viewBox="0 0 240 200" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="access denied illustration">
+                        <rect x="0" y="0" width="240" height="200" rx="16" fill="white" />
+                        <g transform="translate(28,24)">
+                            <circle cx="56" cy="56" r="48" fill="#fff" stroke="rgba(17,101,241,0.06)" />
+                            <path d="M56 32c13.255 0 24 10.745 24 24s-10.745 24-24 24S32 69.255 32 56 42.745 32 56 32z" fill="#fef2f2" />
+                            <path d="M36 76c8-6 30-6 38 0" stroke="#e63946" stroke-width="3" stroke-linecap="round" />
+                            <path d="M48 44l16 16M64 44l-16 16" stroke="#e63946" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                        </g>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

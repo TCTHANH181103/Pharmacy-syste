@@ -1,0 +1,53 @@
+﻿@using ApplicationLayer.DTO
+@model IEnumerable<CategoryDTO>
+
+<nav class="main-nav py-2 border-bottom">
+    <div class="container-lg d-flex justify-content-center gap-5 flex-wrap">
+
+        @foreach (var root in Model)
+        {
+            var hasChildren = root.Children != null && root.Children.Any();
+
+            if (hasChildren)
+            {
+                <div class="dropdown">
+                    <a class="fw-semibold dropdown-toggle text-decoration-none"
+                       asp-controller="Product"
+                       asp-action="Store"
+                       asp-route-categoryId="@root.CategoryId"
+                       role="button"
+                       data-bs-toggle="dropdown"
+                       aria-expanded="false">
+                        @root.CategoryName
+                    </a>
+
+                    <ul class="dropdown-menu">
+                        @foreach (var child in root.Children.OrderBy(c => c.CategoryName))
+                        {
+                            <li>
+                                <a class="dropdown-item"
+                                   asp-controller="Product"
+                                   asp-action="Store"
+                                   asp-route-categoryId="@child.CategoryId">
+                                    @child.CategoryName
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+            else
+            {
+                <div>
+                    <a class="fw-semibold text-decoration-none"
+                       asp-controller="Product"
+                       asp-action="Store"
+                       asp-route-categoryId="@root.CategoryId">
+                        @root.CategoryName
+                    </a>
+                </div>
+            }
+        }
+
+    </div>
+</nav>

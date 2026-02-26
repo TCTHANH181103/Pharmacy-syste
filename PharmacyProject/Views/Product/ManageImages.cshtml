@@ -1,0 +1,369 @@
+@using ApplicationLayer.DTO
+@model ProductDTO
+
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Quản lý hình ảnh";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-images"></i> Quản lý hình ảnh: @Model.ProductName
+                    </h3>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Quay lại
+                    </a>
+                </div>
+                <div class="card-body">
+                    <!-- Upload new images -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5>Thêm ảnh chính</h5>
+                            <div class="mb-3">
+                                <input type="file" id="mainImageInput" class="form-control" accept="image/*">
+                                <div class="form-text">Ảnh chính sẽ được hiển thị đầu tiên</div>
+                            </div>
+                            <button type="button" class="btn btn-primary" onclick="uploadMainImage()">
+                                <i class="fas fa-upload me-2"></i>Upload ảnh chính
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Thêm ảnh bổ sung</h5>
+                            <div class="mb-3">
+                                <input type="file" id="additionalImageInput" class="form-control" accept="image/*">
+                                <div class="form-text">Ảnh bổ sung sẽ được thêm vào gallery</div>
+                            </div>
+                            <button type="button" class="btn btn-success" onclick="uploadAdditionalImage()">
+                                <i class="fas fa-plus-circle me-2"></i>Thêm ảnh
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Current images -->
+                    <div class="row">
+                        <div class="col-12">
+                            <h5>Hình ảnh hiện tại</h5>
+                            <div id="imagesContainer" class="row">
+                                <!-- Images will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for image preview -->
+<div class="modal fade" id="imageModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Xem ảnh</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="modalImage" src="" class="img-fluid" alt="Preview">
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const productId = @Model.ProductId;
+
+    // Load images when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        loadImages();
+    });
+
+    async function loadImages() {
+        try {
+            const response = await fetch(`/Product/GetImages?productId=${productId}`);
+            const data = await response.json();
+
+            if (data.success) {
+                displayImages(data.images);
+            } else {
+                showAlert('error', data.message);
+            }
+        } catch (error) {
+            showAlert('error', 'Lỗi khi tải danh sách ảnh');
+        }
+    }
+
+    function displayImages(images) {
+        const container = document.getElementById('imagesContainer');
+        container.innerHTML = '';
+
+        if (images.length === 0) {
+            container.innerHTML = `
+                <div class="col-12 text-center text-muted py-4">
+                    <i class="bi bi-image fa-3x mb-3"></i>
+                    <p>Chưa có hình ảnh nào</p>
+                </div>
+            `;
+            return;
+        }
+
+        images.forEach(image => {
+            const imageCard = document.createElement('div');
+            imageCard.className = 'col-md-3 mb-3';
+            imageCard.innerHTML = `
+                <div class="card position-relative">
+                    <img src="${image.imageUrl}" class="card-img-top" style="height: 200px; object-fit: cover;"
+                         alt="Product image" onclick="showImageModal('${image.imageUrl}')">
+                    <div class="card-body p-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge ${image.isMain ? 'bg-primary' : 'bg-secondary'}">
+                                ${image.isMain ? 'Ảnh chính' : 'Ảnh phụ'}
+                            </span>
+                            <div class="btn-group btn-group-sm">
+                                ${!image.isMain ? `<button class="btn btn-outline-primary" onclick="setMainImage(${image.imageId})" title="Đặt làm ảnh chính">
+                                    <i class="bi bi-star"></i>
+                                </button>` : ''}
+                                <button class="btn btn-outline-danger" onclick="deleteImage(${image.imageId})" title="Xóa ảnh">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(imageCard);
+        });
+    }
+
+    async function uploadMainImage() {
+        const fileInput = document.getElementById('mainImageInput');
+        const file = fileInput.files[0];
+
+        if (!file) {
+            showAlert('warning', 'Vui lòng chọn file ảnh');
+            return;
+        }
+
+        await uploadImage(file, true);
+        fileInput.value = '';
+    }
+
+    async function uploadAdditionalImage() {
+        const fileInput = document.getElementById('additionalImageInput');
+        const file = fileInput.files[0];
+
+        if (!file) {
+            showAlert('warning', 'Vui lòng chọn file ảnh');
+            return;
+        }
+
+        await uploadImage(file, false);
+        fileInput.value = '';
+    }
+
+    async function uploadImage(file, isMain) {
+        const formData = new FormData();
+        formData.append('productId', productId);
+        formData.append('image', file);
+        formData.append('isMain', isMain);
+        formData.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]').value);
+
+        try {
+            const response = await fetch('/Product/AddImage', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                showAlert('success', data.message);
+                loadImages();
+            } else {
+                showAlert('error', data.message);
+            }
+        } catch (error) {
+            showAlert('error', 'Lỗi khi upload ảnh');
+        }
+    }
+
+    async function deleteImage(imageId) {
+        if (!confirm('Bạn có chắc chắn muốn xóa ảnh này không?')) {
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('imageId', imageId);
+        formData.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]').value);
+
+        try {
+            const response = await fetch('/Product/DeleteImage', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                showAlert('success', data.message);
+                loadImages();
+            } else {
+                showAlert('error', data.message);
+            }
+        } catch (error) {
+            showAlert('error', 'Lỗi khi xóa ảnh');
+        }
+    }
+
+    async function setMainImage(imageId) {
+        const formData = new FormData();
+        formData.append('productId', productId);
+        formData.append('imageId', imageId);
+        formData.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]').value);
+
+        try {
+            const response = await fetch('/Product/SetMainImage', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                showAlert('success', data.message);
+                loadImages();
+            } else {
+                showAlert('error', data.message);
+            }
+        } catch (error) {
+            showAlert('error', 'Lỗi khi đặt ảnh chính');
+        }
+    }
+
+    function showImageModal(imageUrl) {
+        document.getElementById('modalImage').src = imageUrl;
+        new bootstrap.Modal(document.getElementById('imageModal')).show();
+    }
+
+    function showAlert(type, message) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type === 'error' ? 'danger' : type} alert-dismissible fade show`;
+        alertDiv.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+
+        const container = document.querySelector('.card-body');
+        container.insertBefore(alertDiv, container.firstChild);
+
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+            if (alertDiv.parentNode) {
+                alertDiv.remove();
+            }
+        }, 5000);
+    }
+</script>
+
+@Html.AntiForgeryToken()
+
+<style>
+    .btn-primary {
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        border: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #0056b3 0%, #004085 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 123, 255, 0.3);
+        }
+
+    .btn-success {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        border: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #20c997 0%, #17a2b8 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.3);
+        }
+
+    .btn-info {
+        background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+        border: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .btn-info:hover {
+            background: linear-gradient(135deg, #138496 0%, #117a8b 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(23, 162, 184, 0.3);
+        }
+
+    .btn-warning {
+        background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
+        border: none;
+        color: #212529;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .btn-warning:hover {
+            background: linear-gradient(135deg, #e0a800 0%, #d39e00 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 193, 7, 0.3);
+            color: #212529;
+        }
+
+    .btn-outline-secondary {
+        border: 2px solid #6c757d;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .btn-outline-secondary:hover {
+            background-color: #6c757d;
+            border-color: #6c757d;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(108, 117, 125, 0.3);
+        }
+
+    .card {
+        border: none;
+        box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        border-radius: 15px;
+    }
+
+    .btn-outline-primary, .btn-outline-danger {
+        transition: all 0.3s ease;
+    }
+
+        .btn-outline-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3);
+        }
+
+        .btn-outline-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(220, 53, 69, 0.3);
+        }
+
+    .card-img-top {
+        transition: all 0.3s ease;
+    }
+
+    .card:hover .card-img-top {
+        transform: scale(1.05);
+    }
+</style>

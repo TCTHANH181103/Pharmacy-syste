@@ -1,0 +1,636 @@
+@using ApplicationLayer.DTO
+@using PharmacyProject.Models
+@model HomeIndexViewModel
+
+@{
+    var newestProducts = Model?.NewestProducts?.ToList() ?? new List<ProductDTO>();
+    var bestProducts = Model?.BestSellingProducts?.ToList() ?? new List<ProductDTO>();
+    var heroBanners = Model?.HeroBanners?.ToList() ?? new List<BannerDTO>();
+    var featureBanners = Model?.FeatureBanners?.ToList() ?? new List<BannerDTO>();
+    var topBanner = Model?.TopBanner;
+    var medicalDevices = Model?.MedicalDeviceProducts?.ToList() ?? new List<ProductDTO>();
+
+
+    string ImgSrc(string? url) => string.IsNullOrWhiteSpace(url)
+        ? Url.Content("~/images/placeholder.png")
+        : (url.StartsWith("~/") ? Url.Content(url) : url);
+
+    string Vnd(decimal v) => v.ToString("N0") + "đ";
+    string Short(string? s, int max = 80) => string.IsNullOrWhiteSpace(s)
+        ? ""
+        : (s!.Length <= max ? s : s[..(max - 1)] + "…");
+
+    bool HasDiscount(ProductDTO p) => p.CostPrice > 0 && p.CostPrice > p.SalePrice;
+    int DiscountPct(ProductDTO p) => HasDiscount(p)
+        ? (int)Math.Round((p.CostPrice - p.SalePrice) / p.CostPrice * 100)
+        : 0;
+}
+
+<style>
+    /* ===== layout & nav ===== */
+    .home-section {
+        margin-top: 1.5rem;
+        margin-bottom: 1.5rem;
+        position: relative;
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: .75rem;
+		margin-top: 1rem;
+    }
+
+    .section-title {
+        font-weight: 700;
+        font-size: 1.1rem;
+    }
+
+    .carousel-nav {
+        position: absolute;
+        top: 52px;
+        z-index: 2;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        border-radius: 999px;
+        background: #fff;
+        box-shadow: 0 2px 10px rgba(0,0,0,.08);
+        cursor: pointer;
+    }
+
+        .carousel-nav.btn-left {
+            left: -6px;
+        }
+
+        .carousel-nav.btn-right {
+            right: -6px;
+        }
+
+        .carousel-nav:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+
+    /* ===== track & card ===== */
+    .product-track {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(220px, 220px);
+        gap: 16px;
+        overflow: auto;
+        scroll-snap-type: x mandatory;
+        padding: 4px 6px 6px;
+        scrollbar-width: none;
+    }
+
+        .product-track::-webkit-scrollbar {
+            display: none;
+        }
+
+    .product-card {
+        scroll-snap-align: start;
+        border-radius: 16px;
+        border: 1px solid #eee;
+        overflow: hidden;
+        background: #fff;
+        transition: transform .15s ease, box-shadow .15s ease;
+    }
+
+        .product-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 26px rgba(0,0,0,.08);
+        }
+
+    .pc-thumb {
+        height: 180px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fcfcfc;
+    }
+
+        .pc-thumb img {
+            max-width: 140px;
+            max-height: 140px;
+            object-fit: contain;
+        }
+
+    .pc-name {
+        font-size: 15px;
+        font-weight: 600;
+        min-height: 40px;
+    }
+
+    .pc-desc {
+        font-size: 13px;
+        color: #6c757d;
+        min-height: 36px;
+    }
+
+    .pc-price {
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .pc-compare {
+        font-size: 14px;
+        color: #9aa0a6;
+        text-decoration: line-through;
+        margin-left: 8px;
+    }
+
+    .badge-discount {
+        position: absolute;
+        left: 10px;
+        top: 10px;
+        background: #ff4d4f;
+        color: #fff;
+        font-weight: 700;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 12px;
+    }
+
+    .badge-new {
+        position: absolute;
+        right: 10px;
+        top: 10px;
+        background: #2ecc71;
+        color: #fff;
+        font-weight: 700;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 12px;
+    }
+
+    .pc-actions .btn {
+        font-size: 14px;
+    }
+
+    .banner-slider {
+        position: relative;
+        width: 100%;
+        height: 360px;
+        overflow: hidden;
+        border-radius: 16px;
+    }
+
+    .banner-track {
+        display: flex;
+        width: 100%;
+        height: 100%;
+        transition: transform .5s ease-in-out;
+    }
+
+    .banner-item {
+        min-width: 100%;
+        height: 100%;
+    }
+
+        .banner-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+    .banner-nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: none;
+        background: #fff;
+        box-shadow: 0 2px 10px rgba(0,0,0,.2);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .banner-nav.left {
+            left: 12px;
+        }
+
+        .banner-nav.right {
+            right: 12px;
+        }
+
+    .banner-dots {
+        position: absolute;
+        bottom: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 8px;
+    }
+
+    .banner-dot {
+        width: 11px;
+        height: 11px;
+        background: #ddd;
+        border-radius: 50%;
+        cursor: pointer;
+    }
+
+        .banner-dot.active {
+            background: #007bff;
+        }
+
+    .hero-side-col {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        height: 100%;
+    }
+
+    .hero-side-item {
+        flex: 1;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,.06);
+    }
+
+        .hero-side-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+    /* banner phía dưới sản phẩm bán chạy */
+    .hot-bottom-banner {
+        margin-top: 16px;
+        margin-bottom: 24px;
+        /* không cần flex nữa, để ảnh tự full width container */
+    }
+
+        .hot-bottom-banner img {
+            width: 100%; /* luôn bằng chiều rộng container */
+            height: auto; /* chiều cao tự tính theo tỉ lệ ảnh */
+            border-radius: 16px;
+            display: block;
+            /* object-fit không cần khi height:auto, nhưng có cũng không sao */
+        }
+
+
+
+    /* ===== HERO BACKGROUND FULL WIDTH ===== */
+    .home-hero-bg {
+        position: relative;
+        width: 100vw;
+        margin-left: 50%;
+        transform: translateX(-50%);
+        margin-top: 0;
+        padding-top: 0;
+        background: url('https://img.powerpoint.com.vn/uploads/2024/08/19/background-thuyet-trinh-chu-de-y-te-powerpoint_040637978.jpg') no-repeat center top;
+        background-size: cover;
+        /* tăng xuống sâu hơn (để phủ luôn hàng banner dưới + 1 ít khoảng trắng) */
+        padding-bottom: 30px;
+    }
+
+    .home-hero-inner {
+        position: relative;
+        z-index: 1;
+        padding-top: 32px; /* cách header một chút */
+    }
+
+    /* banner trên cùng – 1 cái, không slide */
+    .top-hero-banner {
+        border-radius: 16px;
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+        .top-hero-banner img {
+            width: 100%;
+            height: 360px; /* chỉnh tuỳ ý */
+            object-fit: cover;
+            display: block;
+        }
+
+    .no-layout-margin .container-lg {
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+    }
+
+</style>
+
+@* ====== HERO BANNER (1 lớn + 2 nhỏ bên phải) ====== *@
+@if (topBanner != null || heroBanners.Any() || featureBanners.Any())
+{
+    <section class="home-hero-bg no-layout-margin">
+        <div class="container home-hero-inner">
+
+            @* ===== 1) BANNER TRÊN CÙNG – KHÔNG SLIDE ===== *@
+            @if (topBanner != null)
+            {
+                <div class="top-hero-banner">
+                    <a href="@topBanner.RedirectUrl">
+                        <img src="@ImgSrc(topBanner.ImageUrl)" alt="@topBanner.Title" />
+                    </a>
+                </div>
+            }
+
+            @* ===== 2) HÀNG DƯỚI: SLIDER BÊN TRÁI + 2 BANNER NHỎ BÊN PHẢI ===== *@
+            <div class="row g-3">
+                <div class="col-12 col-lg-8">
+                    @if (heroBanners.Any())
+                    {
+                        <div class="banner-slider">
+                            <div id="banner-track" class="banner-track">
+                                @foreach (var b in heroBanners)
+                                {
+                                    <div class="banner-item">
+                                        <a href="@b.RedirectUrl">
+                                            <img src="@ImgSrc(b.ImageUrl)" alt="@b.Title" />
+                                        </a>
+                                    </div>
+                                }
+                            </div>
+
+                            <button id="banner-prev" class="banner-nav left">
+                                <i class="bi bi-chevron-left"></i>
+                            </button>
+
+                            <button id="banner-next" class="banner-nav right">
+                                <i class="bi bi-chevron-right"></i>
+                            </button>
+
+                            <div class="banner-dots">
+                                @for (int i = 0; i < heroBanners.Count; i++)
+                                {
+                                    <div class="banner-dot @(i == 0 ? "active" : "")"
+                                         data-index="@i"></div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="col-12 col-lg-4">
+                    @if (featureBanners.Any())
+                    {
+                        <div class="hero-side-col">
+                            @foreach (var b in featureBanners.Take(2))
+                            {
+                                <a href="@b.RedirectUrl" class="hero-side-item">
+                                    <img src="@ImgSrc(b.ImageUrl)" alt="@b.Title" />
+                                </a>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+}
+<section id="newest-products" class="home-section container">
+    <section class="section-header">
+        <div class="section-title text-primary">
+            <i class="bi bi-stars"></i> SẢN PHẨM MỚI NHẤT
+        </div>
+    </section>
+
+    <section class="section-controls">
+        <button class="carousel-nav btn-left" type="button" aria-label="Prev">
+            <i class="bi bi-chevron-left"></i>
+        </button>
+        <button class="carousel-nav btn-right" type="button" aria-label="Next">
+            <i class="bi bi-chevron-right"></i>
+        </button>
+    </section>
+
+    <section class="section-carousel">
+        <div id="newest-track" class="product-track">
+            @foreach (var p in newestProducts)
+            {
+                var isNew = p.CreatedAt.HasValue &&
+                (DateTime.UtcNow - p.CreatedAt.Value.ToUniversalTime()).TotalDays <= 30;
+
+                <div class="product-card position-relative">
+                    @if (HasDiscount(p))
+                    {
+                        <span class="badge-discount">-@DiscountPct(p)%</span>
+                    }
+                    @if (isNew)
+                    {
+                        <span class="badge-new">Mới</span>
+                    }
+
+                    <div class="pc-thumb">
+                        <img src="@ImgSrc(p.MainImageUrl)" alt="@p.ProductName" loading="lazy" />
+                    </div>
+
+                    <div class="card-body p-3">
+                        <div class="pc-name mb-1" title="@p.ProductName">@p.ProductName</div>
+
+                        @if (!string.IsNullOrWhiteSpace(p.Description))
+                        {
+                            <div class="pc-desc mb-2">@Short(p.Description, 80)</div>
+                        }
+
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="pc-price">@Vnd(p.SalePrice)</div>
+                            @if (HasDiscount(p))
+                            {
+                                <div class="pc-compare">@Vnd(p.CostPrice)</div>
+                            }
+                        </div>
+
+                        <div class="pc-actions d-grid gap-2">
+                            <form asp-controller="Cart" asp-action="Add" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@p.ProductId" />
+                                <button type="submit" class="btn btn-primary rounded-pill w-100">
+                                    Thêm vào giỏ hàng
+                                </button>
+                            </form>
+
+                            <a asp-controller="Product" asp-action="Info" asp-route-id="@p.ProductId"
+                               class="btn btn-outline-secondary rounded-pill w-100">
+                                Xem chi tiết
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="section-footer text-center mt-3">
+        <a asp-controller="Product" asp-action="Store" class="btn btn-outline-primary px-4">
+            Xem tất cả
+        </a>
+    </section>
+</section>
+
+@if (Model.HotBottomBanner != null)
+{
+    <section class="container">
+        <div class="hot-bottom-banner">
+            <a href="@Model.HotBottomBanner.RedirectUrl">
+                <img src="@ImgSrc(Model.HotBottomBanner.ImageUrl)"
+                     alt="@Model.HotBottomBanner.Title" />
+            </a>
+        </div>
+    </section>
+}
+
+@* ================== SECTION: SẢN PHẨM BÁN CHẠY ================== *@
+<section id="best-selling-products" class="home-section container">
+    <section class="section-header">
+        <div class="section-title text-danger">
+            <i class="bi bi-fire"></i> SẢN PHẨM BÁN CHẠY
+        </div>
+    </section>
+
+    <section class="section-controls">
+        <button class="carousel-nav btn-left" type="button" aria-label="Prev">
+            <i class="bi bi-chevron-left"></i>
+        </button>
+        <button class="carousel-nav btn-right" type="button" aria-label="Next">
+            <i class="bi bi-chevron-right"></i>
+        </button>
+    </section>
+
+    <section class="section-carousel">
+        <div id="best-track" class="product-track">
+            @foreach (var p in bestProducts)
+            {
+                var isNew = p.CreatedAt.HasValue &&
+                (DateTime.UtcNow - p.CreatedAt.Value.ToUniversalTime()).TotalDays <= 30;
+
+                <div class="product-card position-relative">
+                    @if (HasDiscount(p))
+                    {
+                        <span class="badge-discount">-@DiscountPct(p)%</span>
+                    }
+                    @if (isNew)
+                    {
+                        <span class="badge-new">Mới</span>
+                    }
+
+                    <div class="pc-thumb">
+                        <img src="@ImgSrc(p.MainImageUrl)" alt="@p.ProductName" loading="lazy" />
+                    </div>
+
+                    <div class="card-body p-3">
+                        <div class="pc-name mb-1" title="@p.ProductName">@p.ProductName</div>
+
+                        @if (!string.IsNullOrWhiteSpace(p.Description))
+                        {
+                            <div class="pc-desc mb-2">@Short(p.Description, 80)</div>
+                        }
+
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="pc-price">@Vnd(p.SalePrice)</div>
+                            @if (HasDiscount(p))
+                            {
+                                <div class="pc-compare">@Vnd(p.CostPrice)</div>
+                            }
+                        </div>
+
+                        <div class="pc-actions d-grid gap-2">
+                            <form asp-controller="Cart" asp-action="Add" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@p.ProductId" />
+                                <button type="submit" class="btn btn-danger rounded-pill w-100">
+                                    Thêm vào giỏ hàng
+                                </button>
+                            </form>
+
+                            <a asp-controller="Product" asp-action="Info" asp-route-id="@p.ProductId"
+                               class="btn btn-outline-secondary rounded-pill w-100">
+                                Xem chi tiết
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+
+</section>
+
+<section id="medical-products" class="home-section container">
+    <section class="section-header">
+        <div class="section-title text-success">
+            <i class="bi bi-heart-pulse"></i> THIẾT BỊ Y TẾ NỔI BẬT
+        </div>
+    </section>
+
+    <section class="section-controls">
+        <button class="carousel-nav btn-left" type="button" aria-label="Prev">
+            <i class="bi bi-chevron-left"></i>
+        </button>
+        <button class="carousel-nav btn-right" type="button" aria-label="Next">
+            <i class="bi bi-chevron-right"></i>
+        </button>
+    </section>
+
+    <section class="section-carousel">
+        <div id="medical-track" class="product-track">
+            @foreach (var p in medicalDevices)
+            {
+                var isNew = p.CreatedAt.HasValue &&
+                (DateTime.UtcNow - p.CreatedAt.Value.ToUniversalTime()).TotalDays <= 30;
+
+                <div class="product-card position-relative">
+                    @if (HasDiscount(p))
+                    {
+                        <span class="badge-discount">-@DiscountPct(p)%</span>
+                    }
+                    @if (isNew)
+                    {
+                        <span class="badge-new">Mới</span>
+                    }
+
+                    <div class="pc-thumb">
+                        <img src="@ImgSrc(p.MainImageUrl)" alt="@p.ProductName" loading="lazy" />
+                    </div>
+
+                    <div class="card-body p-3">
+                        <div class="pc-name mb-1" title="@p.ProductName">@p.ProductName</div>
+
+                        @if (!string.IsNullOrWhiteSpace(p.Description))
+                        {
+                            <div class="pc-desc mb-2">@Short(p.Description, 80)</div>
+                        }
+
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="pc-price">@Vnd(p.SalePrice)</div>
+                            @if (HasDiscount(p))
+                            {
+                                <div class="pc-compare">@Vnd(p.CostPrice)</div>
+                            }
+                        </div>
+
+                        <div class="pc-actions d-grid gap-2">
+                            <form asp-controller="Cart" asp-action="Add" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@p.ProductId" />
+                                <button type="submit" class="btn btn-success rounded-pill w-100">
+                                    Thêm vào giỏ hàng
+                                </button>
+                            </form>
+
+                            <a asp-controller="Product" asp-action="Info" asp-route-id="@p.ProductId"
+                               class="btn btn-outline-secondary rounded-pill w-100">
+                                Xem chi tiết
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+
+</section>

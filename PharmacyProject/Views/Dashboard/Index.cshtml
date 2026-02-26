@@ -1,0 +1,102 @@
+﻿@using PharmacyProject.Models.ViewModels
+@model DashboardViewModel
+
+@{
+    ViewBag.Title = "Dashboard";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    string Vnd(decimal v) => v.ToString("N0") + "₫";
+}
+
+<div class="container-fluid">       
+    <h1 class="mt-4">Dashboard</h1>
+    <hr />
+
+    <!-- Cards thống kê -->
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Sản phẩm</h5>
+                    <p class="card-text fs-4">@Model.ProductsCount</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Người dùng</h5>
+                    <p class="card-text fs-4">@Model.UsersCount</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Đơn hàng</h5>
+                    <p class="card-text fs-4">@Model.OrdersCount</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-danger mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Doanh thu</h5>
+                    <p class="card-text fs-4">@Vnd(Model.Revenue)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bảng đơn hàng gần đây -->
+    <div class="card mt-4">
+        <div class="card-header">
+            Đơn hàng gần đây
+        </div>
+        <div class="card-body">
+            @if (Model.RecentOrders == null || !Model.RecentOrders.Any())
+            {
+                <p class="text-muted">Chưa có đơn hàng nào.</p>
+            }
+            else
+            {
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Khách hàng</th>
+                            <th>Ngày đặt</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var o in Model.RecentOrders)
+                        {
+                            <tr>
+                                <td>#@o.OrderId</td>
+                                <td>@o.Customer</td>
+                                <td>@o.OrderDate.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@Vnd(o.Total)</td>
+                                <td>
+                                    @if (o.Status.ToUpper() == "PAID" || o.Status.ToUpper() == "COMPLETED")
+                                    {
+                                        <span class="badge bg-success">@o.Status</span>
+                                    }
+                                    else if (o.Status.ToUpper() == "CANCELLED" || o.Status.ToUpper() == "REFUNDED")
+                                    {
+                                        <span class="badge bg-danger">@o.Status</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">@o.Status</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>

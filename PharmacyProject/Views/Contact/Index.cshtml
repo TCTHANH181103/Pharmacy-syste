@@ -1,0 +1,80 @@
+@model PharmacyProject.Models.ViewModels.ContactViewModel
+@{
+    ViewData["Title"] = "Liên hệ";
+}
+
+<section class="container my-5">
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    <h1 class="h4 mb-3 text-primary">Liên hệ với G6 Pharmacy</h1>
+                    <p class="text-secondary mb-4">Vui lòng để lại thông tin, chúng tôi sẽ phản hồi sớm nhất.</p>
+
+                    @if (TempData["ContactSuccess"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            @TempData["ContactSuccess"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    <form asp-action="Index" method="post" class="row g-3">
+                        @Html.AntiForgeryToken()
+                        <div class="col-12">
+                            <label asp-for="FullName" class="form-label"></label>
+                            <input asp-for="FullName" class="form-control" />
+                            <span asp-validation-for="FullName" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label"></label>
+                            <input asp-for="Email" class="form-control" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Phone" class="form-label"></label>
+                            <input asp-for="Phone" class="form-control" />
+                            <span asp-validation-for="Phone" class="text-danger"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Message" class="form-label"></label>
+                            <textarea asp-for="Message" rows="5" class="form-control"></textarea>
+                            <span asp-validation-for="Message" class="text-danger"></span>
+                        </div>
+                        <div class="col-12 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">Gửi liên hệ</button>
+                            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Về trang chủ</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-3">Đại học FPT Hà Nội</h2>
+                    <ul class="list-unstyled text-secondary mb-4">
+                        <li class="mb-2"><strong>Địa chỉ:</strong> Khu CNC Hòa Lạc, Km29 Đại lộ Thăng Long, Thạch Thất, Hà Nội</li>
+                        <li class="mb-2"><strong>Giờ làm việc:</strong> 8:00–17:30 (T2–T6)</li>
+                    </ul>
+
+                    <div class="ratio ratio-16x9 rounded-3 overflow-hidden">
+                        <iframe
+                            src="https://www.google.com/maps?q=FPT+University+Hanoi&output=embed"
+                            style="border:0;"
+                            allowfullscreen=""
+                            loading="lazy">
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts{
+    <partial name="_ValidationScriptsPartial" />
+}
+
+

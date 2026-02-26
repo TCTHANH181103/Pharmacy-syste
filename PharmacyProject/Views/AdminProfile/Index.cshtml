@@ -1,0 +1,68 @@
+﻿@model ApplicationLayer.DTO.UserProfileDTO
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Hồ sơ tài khoản";
+}
+
+<div class="container-fluid">
+    <h2 class="mb-4">Hồ sơ tài khoản</h2>
+
+    @if (TempData["ProfileUpdated"] != null)
+    {
+        <div class="alert alert-success">@TempData["ProfileUpdated"]</div>
+    }
+    @if (TempData["PasswordChanged"] != null)
+    {
+        <div class="alert alert-success">@TempData["PasswordChanged"]</div>
+    }
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <img src="@(string.IsNullOrWhiteSpace(Model.AvatarUrl)
+                                                            ? Url.Content("~/images/avatar-placeholder.png")
+                                                            : Model.AvatarUrl)"
+                         class="rounded-circle mb-3" style="width:120px;height:120px;object-fit:cover" />
+
+                    <h5 class="fw-bold mb-1">@Model.FullName</h5>
+                    <div class="text-muted">@Model.Username</div>
+                    <span class="badge bg-primary mt-2">@Model.RoleName</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-3">Email</dt>
+                        <dd class="col-sm-9">@Model.Email</dd>
+
+                        <dt class="col-sm-3">Số điện thoại</dt>
+                        <dd class="col-sm-9">@Model.Phone</dd>
+
+                        <dt class="col-sm-3">Địa chỉ</dt>
+                        <dd class="col-sm-9">@Model.Address</dd>
+
+                        <dt class="col-sm-3">Ngày sinh</dt>
+                        <dd class="col-sm-9">
+                            @(Model.DateOfBirth.HasValue
+                                                        ? Model.DateOfBirth.Value.ToString("dd/MM/yyyy")
+                                                        : "")
+                        </dd>
+
+                    </dl>
+                </div>
+                <div class="card-footer bg-white d-flex justify-content-end gap-2">
+                    <a asp-action="Edit" class="btn btn-primary">
+                        <i class="bi bi-pencil-square me-1"></i>Chỉnh sửa
+                    </a>
+                    <a asp-action="ChangePassword" class="btn btn-outline-secondary">
+                        <i class="bi bi-key-fill me-1"></i>Đổi mật khẩu
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

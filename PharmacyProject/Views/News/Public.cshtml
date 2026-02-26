@@ -1,0 +1,202 @@
+@model IEnumerable<DomainLayer.Entities.News>
+@{
+    ViewData["Title"] = "Tin tức";
+    string Trunc(string? s, int n) 
+    {
+        if (string.IsNullOrWhiteSpace(s)) return "";
+        return s.Length <= n ? s : s.Substring(0, n) + "...";
+    }
+    
+    var newsList = Model.OrderByDescending(n => n.CreatedAt).ToList();
+    var mainNews = newsList.FirstOrDefault();
+    var sidebarNews = newsList.Skip(1).Take(5).ToList();
+}
+
+@section Styles {
+    <style>
+        .health-section-header {
+            padding: 20px 0 15px 0;
+            border-bottom: 2px solid #e9ecef;
+        }
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1165f1;
+            margin: 0;
+        }
+        .view-all-link {
+            color: #6c757d;
+            text-decoration: none;
+            font-size: 0.95rem;
+            margin-left: 15px;
+        }
+        .view-all-link:hover {
+            color: #1165f1;
+        }
+        .category-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 15px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .category-tab {
+            padding: 8px 16px;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 20px;
+            color: #495057;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        .category-tab:hover {
+            background: #1165f1;
+            color: white;
+            border-color: #1165f1;
+        }
+        .category-tab.active {
+            background: #1165f1;
+            color: white;
+            border-color: #1165f1;
+        }
+        .main-featured-article {
+            margin-bottom: 30px;
+        }
+        .main-featured-image {
+            width: 100%;
+            height: 450px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+        .category-tag {
+            display: inline-block;
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .main-headline {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #1165f1;
+            line-height: 1.4;
+            margin: 0;
+            text-decoration: none;
+        }
+        .main-headline:hover {
+            color: #0d4fc2;
+            text-decoration: underline;
+        }
+        .news-list-item {
+            display: flex;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid #e9ecef;
+            transition: background 0.3s;
+        }
+        .news-list-item:hover {
+            background: #f8f9fa;
+            padding-left: 5px;
+        }
+        .news-list-item:last-child {
+            border-bottom: none;
+        }
+        .news-thumbnail {
+            width: 120px;
+            height: 90px;
+            object-fit: cover;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+        .news-item-content {
+            flex: 1;
+        }
+        .news-item-category {
+            font-size: 0.8rem;
+            color: #6c757d;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .news-item-headline {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #212529;
+            line-height: 1.5;
+            margin: 0;
+            text-decoration: none;
+        }
+        .news-item-headline:hover {
+            color: #1165f1;
+        }
+    </style>
+}
+
+<section class="container-lg my-4">
+    <!-- Section Header -->
+    <div class="health-section-header">
+        <div class="d-flex align-items-center">
+            <h2 class="section-title">Góc sức khỏe</h2>
+            <span class="text-muted mx-2">|</span>
+            <a href="#" class="view-all-link">Xem tất cả ></a>
+        </div>
+    </div>
+
+    <!-- Category Tabs -->
+    <div class="category-tabs">
+        <a href="#" class="category-tab">Dinh dưỡng</a>
+        <a href="#" class="category-tab">Phòng chữa bệnh</a>
+        <a href="#" class="category-tab">Người cao tuổi</a>
+        <a href="#" class="category-tab">Khỏe đẹp</a>
+        <a href="#" class="category-tab">Mẹ và bé</a>
+        <a href="#" class="category-tab">Giới tính</a>
+        <a href="#" class="category-tab">Tin tức khuyến mại</a>
+        <a href="#" class="category-tab active">Tin tức sức khỏe</a>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="row mt-4">
+        <!-- Left Column - Featured Article -->
+        <div class="col-12 col-lg-8">
+            @if (mainNews != null)
+            {
+                <article class="main-featured-article">
+                    <a asp-action="Read" asp-route-id="@mainNews.NewsId" class="text-decoration-none">
+                        @if (!string.IsNullOrWhiteSpace(mainNews.ThumbnailUrl))
+                        {
+                            <img src="@mainNews.ThumbnailUrl" alt="@mainNews.Title" class="main-featured-image" />
+                        }
+                        <div class="category-tag">Truyền thông</div>
+                        <h1 class="main-headline">@mainNews.Title</h1>
+                    </a>
+                </article>
+            }
+        </div>
+
+        <!-- Right Column - News List -->
+        <div class="col-12 col-lg-4">
+            <div class="news-list">
+                @foreach (var news in sidebarNews)
+                {
+                    <article class="news-list-item">
+                        <a asp-action="Read" asp-route-id="@news.NewsId" class="text-decoration-none d-flex gap-3 w-100">
+                            @if (!string.IsNullOrWhiteSpace(news.ThumbnailUrl))
+                            {
+                                <img src="@news.ThumbnailUrl" alt="@news.Title" class="news-thumbnail" />
+                            }
+                            <div class="news-item-content">
+                                <div class="news-item-category">Truyền thông</div>
+                                <h3 class="news-item-headline">@Trunc(news.Title, 80)</h3>
+                            </div>
+                        </a>
+                    </article>
+                }
+            </div>
+        </div>
+    </div>
+</section>

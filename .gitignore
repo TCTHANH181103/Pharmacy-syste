@@ -1,0 +1,144 @@
+## ==============================
+## OS junk
+## ==============================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+## ==============================
+## .NET / Visual Studio
+## ==============================
+# Build artifacts
+bin/
+obj/
+[Bb]uild/
+[Ll]og/
+[Ll]ogs/
+
+# VS cache / user-specific
+.vs/
+*.user
+*.suo
+*.rsuser
+*.sln.docstates
+*.sln.ide
+
+# Test results / coverage
+TestResult*/
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+coverage.cobertura.xml
+lcov.info
+
+# NuGet
+*.nupkg
+*.snupkg
+# packages/ is rarely used nowadays, but ignore if present
+packages/
+**/packages/*
+!**/packages/build/
+.nuget/
+
+# Publish outputs
+**/[Pp]ublish/
+**/[Oo]ut/
+
+# Rider / ReSharper
+.idea/
+*.iml
+_ReSharper*/
+*.[Rr]e[Ss]harper
+*.DotSettings.user
+
+# StyleCop / analyzers
+StyleCop.Cache
+
+## ==============================
+## ASP.NET Core
+## ==============================
+# User secrets normally live outside the repo, but ignore if someone copied in
+secrets.json
+
+# Kestrel dev certificates / keys
+*.pfx
+*.p12
+*.key
+*.cer
+
+# App settings (commit the generic ones, ignore local overrides)
+appsettings.*.local.json
+appsettings.Local.json
+# (Optional) Uncomment to avoid committing dev settings if they contain secrets
+# appsettings.Development.json
+
+# Entity Framework
+# (Keep Migrations in source control, do NOT ignore the Migrations folder!)
+
+# SQLite / local DB files
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+## ==============================
+## Frontend assets (if you bundle to wwwroot)
+## ==============================
+node_modules/
+wwwroot/lib/
+wwwroot/dist/
+dist/
+*.map
+
+## ==============================
+## Docker / Container
+## ==============================
+# VS container tooling
+**/.docker/
+**/.containerinfo/
+# Build cache
+**/.dockerignore.swp
+
+## ==============================
+## Azure / Publish profiles
+## ==============================
+# Publish profiles can contain secrets: ignore user/pubxml.user
+Properties/PublishProfiles/*.pubxml.user
+*.pubxml.user
+# (Optional) If your pubxml contains secrets, ignore them too:
+# Properties/PublishProfiles/*.pubxml
+
+## ==============================
+## Misc tools
+## ==============================
+*.swp
+*.tmp
+*.temp
+*.bak
+
+## ==============================
+## VS Code (keep workspace settings if you like)
+## ==============================
+# Uncomment to ignore whole folder:
+# .vscode/
+# Or ignore only machine-specific files:
+.vscode/*.code-workspace
+.vscode/*.db
+
+# Ignore ALL appsettings files anywhere
+**/appsettings.json
+**/appsettings.*.json
+**/appsettings*.yml
+**/appsettings*.yaml
+
+# (Optional) Keep only templates/examples in repo
+!**/appsettings.Template.json
+!**/appsettings.example.json
